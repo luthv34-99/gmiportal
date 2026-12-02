@@ -1,5 +1,4 @@
 # Welcome 
-#to
 # GMI Portal (`portal-gmi.my.id`)
 Sistem Manajemen Operasional & Engineering Terpadu
 Platform digital internal PT. Global Mega Indonesia untuk menyederhanakan pelaporan inspeksi mesin, manajemen arsip program PLC/HMI, hingga presensi lapangan secara cepat, akurat, dan terpusat.
