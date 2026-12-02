@@ -246,6 +246,9 @@
           </div>
         </div>
 
+        <!-- Banner pengingat: aktivitas belum disubmit setelah jam 17.00 WIB -->
+        <div id="elcEodBanner" class="hidden" role="alert" aria-live="polite"></div>
+
         <!-- Dynamic Content Body inside White Card -->
         <div id="workspaceContent" class="flex-1 overflow-y-auto white-scrollbar pr-1">
           <!-- Populated dynamically by JavaScript -->
@@ -1317,7 +1320,7 @@
           document.body.classList.remove('elc-locked'); document.getElementById('elcGate').remove();
           await elcImportLegacy();
           await elcLoadActs(false);
-          initClock(); renderAll(); chatStartBg(); callPollStart(); elcStartActsSync(); return;
+          initClock(); renderAll(); chatStartBg(); callPollStart(); elcStartActsSync(); elcStartEodWatch(); return;
         }
         if (res && res.code === 'session') { localStorage.removeItem(PORTAL_SESSION_KEY); location.replace('index.html'); return; }
         elcDeny((res && res.message) || 'Anda tidak memiliki akses ke halaman ini.');
@@ -1496,24 +1499,30 @@
       const container = document.getElementById('sidebarActivitiesList');
       const query = state.searchQuery.toLowerCase().trim();
 
-      const filtered = state.activities.filter(act =>
-        act.title.toLowerCase().includes(query) ||
-        act.status.toLowerCase().includes(query) ||
-        act.assignedTo.toLowerCase().includes(query)
-      );
+      const filtered = state.activities.filter(act => actSearchText(act).includes(query));
 
       // Update pending dot on mobile & notification badge
       const pendingCount = state.activities.filter(a => a.status !== 'Selesai').length;
-      document.getElementById('notifBadgeCount').textContent = pendingCount;
+      document.getElementById('notifBadgeCount').textContent = pendingCount;   // (diperbarui juga oleh pengingat 17.00 di bawah)
       document.getElementById('mobilePendingDot').style.display = pendingCount > 0 ? 'block' : 'none';
 
       // Render notifications dropdown
       const notifList = document.getElementById('notifList');
-      notifList.innerHTML = state.activities.map(act => `
+      const eodList = eodOverdue() ? actsNotSubmittedToday() : [];
+      const eodNotif = eodList.length ? `
+        <div onclick="goSubmitPending(); toggleNotifDropdown();" class="p-2 rounded-xl bg-red-900/40 border border-red-700 hover:bg-red-900/60 cursor-pointer transition flex items-start gap-2.5">
+          <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 bg-red-500 animate-pulse"></span>
+          <div>
+            <p class="font-bold text-white">Lewat jam ${EOD_HOUR}.00 WIB</p>
+            <p class="text-[11px] text-red-200">${eodList.length} aktivitas belum disubmit hari ini</p>
+          </div>
+        </div>` : '';
+      notifList.innerHTML = eodNotif + state.activities.map(act => `
         <div onclick="selectActivityForDetail('${act.id}'); toggleNotifDropdown();" class="p-2 rounded-xl bg-[#202020] hover:bg-[#2a2a2a] cursor-pointer transition flex items-start gap-2.5">
           <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${act.status === 'Selesai' ? 'bg-emerald-500' : 'bg-red-500'}"></span>
           <div>
             <p class="font-bold text-white">${escapeHtml(act.title)}</p>
+            ${act.projectNo ? `<p class="text-[10px] text-blue-300 font-semibold">${escapeHtml(act.projectNo)}${act.customerName ? ' • ' + escapeHtml(act.customerName) : ''}</p>` : ''}
             <p class="text-[11px] text-gray-400">Oleh ${escapeHtml(act.createdBy)} • <span class="${act.status === 'Selesai' ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(act.status)}</span></p>
           </div>
         </div>
@@ -1554,6 +1563,7 @@
               <p class="text-xs font-extrabold text-gray-900 truncate leading-tight">
                 ${escapeHtml(act.title)}
               </p>
+              ${act.projectNo ? `<p class="text-[10px] font-bold text-indigo-700 truncate">${escapeHtml(act.projectNo)}${act.customerName ? ' • ' + escapeHtml(act.customerName) : ''}</p>` : ''}
               <p class="text-[10px] font-semibold text-gray-700 mt-0.5 truncate">
                 ${t('status_label')} : <span class="${isDone ? 'text-emerald-700 font-bold' : 'text-gray-800'}">${statusDisplay}</span>
               </p>
@@ -1653,9 +1663,17 @@
                     ${escapeHtml(act.status)}
                   </span>
                 </div>
+                <div>
+                  <span class="text-gray-500 font-semibold block">Customer:</span>
+                  <span class="font-bold text-gray-900">${escapeHtml(act.customerName) || '—'}</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 font-semibold block">No Project:</span>
+                  <span class="font-bold text-gray-900">${escapeHtml(act.projectNo) || '—'}</span>
+                </div>
                 <div class="sm:col-span-2 pt-2 border-t border-gray-200">
-                  <span class="text-gray-500 font-semibold block mb-1">Instruksi Pekerjaan dari Admin ELC:</span>
-                  <p class="text-gray-800 text-sm leading-relaxed">${escapeHtml(act.description)}</p>
+                  <span class="text-gray-500 font-semibold block mb-1">Instruksi Pekerjaan dari Admin ELC (${actTasks(act).length} pekerjaan):</span>
+                  <div class="text-gray-800 text-sm leading-relaxed">${actTasksListHTML(act)}</div>
                 </div>
               </div>
 
@@ -1863,6 +1881,113 @@
       } catch (e) { /* coba lagi pada kunjungan berikutnya */ }
     }
 
+
+    // ==========================================
+    // HELPER: daftar pekerjaan multi-item, customer & no project
+    // ==========================================
+    /** Daftar pekerjaan sebuah aktivitas (array). Data lama tanpa `tasks` dipecah dari `description`. */
+    function actTasks(act) {
+      if (Array.isArray(act.tasks) && act.tasks.length) return act.tasks;
+      return String(act.description || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    }
+    function actTasksListHTML(act, max) {
+      const all = actTasks(act), list = max ? all.slice(0, max) : all;
+      if (!list.length) return '';
+      return `<ol class="list-decimal pl-5 space-y-0.5">${list.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ol>` +
+        (max && all.length > max ? `<p class="text-[11px] font-semibold text-gray-500 mt-0.5">+ ${all.length - max} pekerjaan lainnya</p>` : '');
+    }
+    function actProjectChipsHTML(act) {
+      const chip = (icon, txt, cls) => `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${cls}"><i data-lucide="${icon}" class="w-3 h-3"></i>${escapeHtml(txt)}</span>`;
+      return (act.customerName ? chip('building-2', act.customerName, 'bg-slate-100 text-slate-700') : '') +
+             (act.projectNo ? chip('hash', act.projectNo, 'bg-indigo-100 text-indigo-800') : '');
+    }
+    function actSearchText(act) {
+      return [act.title, act.description, act.customerName, act.projectNo, act.status, act.assignedTo, actTasks(act).join(' ')].join(' ').toLowerCase();
+    }
+
+    // Baris input pekerjaan pada form Admin (bisa lebih dari satu)
+    const TASK_INPUT_CLS = 'newActTask flex-1 min-w-0 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs text-gray-900 focus:border-amber-600 outline-none';
+    function taskRowHTML(first) {
+      return `<div class="newActTaskRow flex items-center gap-2">
+        <span class="taskNum shrink-0 w-5 text-right text-[11px] font-extrabold text-amber-800"></span>
+        <input type="text" maxlength="300" ${first ? 'required' : ''} class="${TASK_INPUT_CLS}" onkeydown="taskKeydown(event)"
+          placeholder="${first ? 'Deskripsi pekerjaan yang harus dilakukan user...' : 'Pekerjaan berikutnya...'}" aria-label="Deskripsi pekerjaan" />
+        <button type="button" onclick="removeTaskRow(this)" title="Hapus pekerjaan ini" aria-label="Hapus pekerjaan ini"
+          class="shrink-0 p-2 rounded-xl bg-white border border-amber-300 text-red-600 hover:bg-red-50 transition ${first ? 'invisible' : ''}"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>`;
+    }
+    function renumberTaskRows() {
+      document.querySelectorAll('#newActTasks .newActTaskRow .taskNum').forEach((el, i) => { el.textContent = (i + 1) + '.'; });
+    }
+    function addTaskRow(focus = true) {
+      const box = document.getElementById('newActTasks'); if (!box) return;
+      if (box.querySelectorAll('.newActTaskRow').length >= 20) { openToast('Maksimal 20 pekerjaan per aktivitas.', 'warning'); return; }
+      box.insertAdjacentHTML('beforeend', taskRowHTML(false));
+      lucide.createIcons(); renumberTaskRows();
+      if (focus) { const rows = box.querySelectorAll('.newActTask'); rows[rows.length - 1].focus(); }
+    }
+    function removeTaskRow(btn) {
+      const row = btn.closest('.newActTaskRow'); if (row) row.remove();
+      renumberTaskRows();
+    }
+    function taskKeydown(e) {   // Enter = tambah baris pekerjaan baru (bukan submit form)
+      if (e.key === 'Enter') { e.preventDefault(); if (e.target.value.trim()) addTaskRow(); }
+    }
+
+    // ==========================================
+    // PENGINGAT JAM 17.00 WIB: aktivitas belum disubmit
+    // ==========================================
+    const EOD_HOUR = 17;
+    function wibNow() {   // jam & tanggal WIB, tidak tergantung zona waktu perangkat
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+      const g = k => (parts.find(p => p.type === k) || {}).value || '';
+      return { date: g('year') + '-' + g('month') + '-' + g('day'), hour: parseInt(g('hour'), 10) % 24, minute: parseInt(g('minute'), 10) };
+    }
+    /** Aktivitas yang belum disubmit hari ini: belum Selesai DAN belum ada submit hari ini (WIB). */
+    function actsNotSubmittedToday() {
+      const today = wibNow().date;
+      return state.activities.filter(a => a.status !== 'Selesai' && !String(a.submittedAt || '').startsWith(today));
+    }
+    function eodOverdue() { return wibNow().hour >= EOD_HOUR; }
+
+    let eodToastKey = '';
+    function updateEodReminder() {
+      const box = document.getElementById('elcEodBanner'); if (!box || typeof ME === 'undefined' || !ME) return;
+      const list = eodOverdue() ? actsNotSubmittedToday() : [];
+      if (!list.length) { box.classList.add('hidden'); box.innerHTML = ''; eodToastKey = ''; return; }
+      const isAdmin = state.role === 'admin', n = list.length, t = wibNow();
+      const hhmm = String(t.hour).padStart(2, '0') + ':' + String(t.minute).padStart(2, '0');
+      const names = [...new Set(list.map(a => a.assignedTo))];
+      const detail = isAdmin
+        ? `${n} aktivitas belum disubmit oleh ${names.length} PIC: ${names.slice(0, 4).map(escapeHtml).join(', ')}${names.length > 4 ? ' dan lainnya' : ''}.`
+        : `Anda punya ${n} aktivitas yang belum disubmit: ${list.slice(0, 3).map(a => '<b>' + escapeHtml(a.title) + '</b>').join(', ')}${n > 3 ? ' dan ' + (n - 3) + ' lainnya' : ''}.`;
+      box.className = 'mb-4 p-3.5 rounded-2xl bg-red-50 border-2 border-red-300 flex flex-wrap items-center gap-3';
+      box.innerHTML = `
+        <span class="shrink-0 w-9 h-9 rounded-full bg-red-600 text-white flex items-center justify-center"><i data-lucide="bell-ring" class="w-5 h-5"></i></span>
+        <div class="min-w-0 flex-1 basis-56">
+          <p class="text-xs font-extrabold text-red-800">Sudah lewat jam ${EOD_HOUR}.00 WIB (sekarang ${hhmm}) — aktivitas belum disubmit</p>
+          <p class="text-xs text-red-700 mt-0.5 leading-relaxed">${detail}</p>
+        </div>
+        <button type="button" onclick="goSubmitPending()" class="shrink-0 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow transition cursor-pointer">${isAdmin ? 'Lihat Aktivitas' : 'Submit Sekarang'}</button>`;
+      lucide.createIcons();
+      // toast sekali per hari per kumpulan aktivitas (bukan setiap menit)
+      const key = t.date + '|' + list.map(a => a.id).sort().join(',');
+      if (key !== eodToastKey) {
+        eodToastKey = key;
+        openToast(`Pengingat ${EOD_HOUR}.00: ${n} aktivitas belum disubmit hari ini.`, 'warning');
+        try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification('GMI Portal — ELC', { body: n + ' aktivitas belum disubmit (lewat jam ' + EOD_HOUR + '.00 WIB).' }); } catch (e) {}
+      }
+    }
+    function goSubmitPending() {
+      const first = actsNotSubmittedToday()[0];
+      if (first) selectActivityForDetail(first.id); else setActiveNav('dasbor');
+    }
+    function elcStartEodWatch() {
+      try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+      setInterval(updateEodReminder, 60000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) updateEodReminder(); });
+    }
+
     // --- VIEW A: DASBOR (Daftar Aktivitas Admin ELC & Form Buat Tugas jika Mode Admin) ---
     function renderDashboardView(badgeEl, titleEl, actionsEl, contentEl) {
       const isAdmin = state.role === 'admin';
@@ -1878,11 +2003,7 @@
       actionsEl.innerHTML = '';
 
       const query = state.searchQuery.toLowerCase().trim();
-      const filtered = state.activities.filter(act =>
-        act.title.toLowerCase().includes(query) ||
-        act.description.toLowerCase().includes(query) ||
-        act.status.toLowerCase().includes(query)
-      );
+      const filtered = state.activities.filter(act => actSearchText(act).includes(query));
 
       const completedCount = state.activities.filter(a => a.status === 'Selesai').length;
       const pendingCount = state.activities.length - completedCount;
@@ -1904,35 +2025,59 @@
                   id="newActTitle"
                   required
                   placeholder="Nama Aktivitas (misal: Kalibrasi Inverter Line 3)"
+                  aria-label="Nama aktivitas"
                   class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-gray-900 focus:border-amber-600 outline-none"
                 />
               </div>
               <div>
-                <select id="newActAssignee" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-gray-900 outline-none">
+                <select id="newActAssignee" aria-label="PIC" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-gray-900 outline-none">
                   ${ME.team.filter(m => /electric|\belc\b/i.test(m.jabatan || '')).map(m => '<option value="' + escapeHtml(m.email) + '">PIC: ' + escapeHtml(m.name) + '</option>').join('') || '<option value="">(Belum ada anggota tim Electrical terdaftar)</option>'}
                 </select>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div class="sm:col-span-2">
+                <label for="newActCustomer" class="block text-[11px] font-bold text-amber-900 mb-1">Customer Name *</label>
                 <input
                   type="text"
-                  id="newActDesc"
+                  id="newActCustomer"
                   required
-                  placeholder="Deskripsi teknis pekerjaan yang harus dilakukan user..."
-                  class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs text-gray-900 focus:border-amber-600 outline-none"
+                  maxlength="120"
+                  placeholder="Misal: PT. Global Mega Indonesia"
+                  class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-gray-900 focus:border-amber-600 outline-none"
                 />
               </div>
-              <div class="flex gap-2">
-                <select id="newActPriority" class="w-1/2 rounded-xl border border-amber-300 bg-white px-2.5 py-2 text-xs font-semibold text-gray-900 outline-none">
-                  <option value="Tinggi">Tinggi</option>
-                  <option value="Sedang" selected>Sedang</option>
-                  <option value="Normal">Normal</option>
-                </select>
-                <button type="submit" class="w-1/2 rounded-xl bg-[#0b44a8] hover:bg-blue-800 text-white text-xs font-extrabold px-3 py-2 shadow transition cursor-pointer">
-                  + Tugaskan
+              <div>
+                <label for="newActProjectNo" class="block text-[11px] font-bold text-amber-900 mb-1">No Project *</label>
+                <input
+                  type="text"
+                  id="newActProjectNo"
+                  required
+                  maxlength="40"
+                  placeholder="Misal: GMI26-E14"
+                  style="text-transform:uppercase"
+                  class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-gray-900 focus:border-amber-600 outline-none"
+                />
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-bold text-amber-900">Deskripsi Pekerjaan * <span class="font-semibold text-amber-700">(bisa lebih dari satu — tekan Enter untuk baris baru)</span></label>
+                <button type="button" onclick="addTaskRow()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold transition cursor-pointer flex items-center gap-1">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Pekerjaan
                 </button>
               </div>
+              <div id="newActTasks" class="space-y-2">${taskRowHTML(true)}</div>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <select id="newActPriority" aria-label="Prioritas" class="rounded-xl border border-amber-300 bg-white px-2.5 py-2 text-xs font-semibold text-gray-900 outline-none">
+                <option value="Tinggi">Tinggi</option>
+                <option value="Sedang" selected>Sedang</option>
+                <option value="Normal">Normal</option>
+              </select>
+              <button type="submit" class="rounded-xl bg-[#0b44a8] hover:bg-blue-800 text-white text-xs font-extrabold px-5 py-2 shadow transition cursor-pointer">
+                + Tugaskan
+              </button>
             </div>
           </form>
         `;
@@ -1984,7 +2129,8 @@
                       </span>
                       <span class="text-[10px] font-semibold text-gray-500">• Oleh ${escapeHtml(act.createdBy)}</span>
                     </div>
-                    <p class="text-xs text-gray-600 mt-1 line-clamp-2">${escapeHtml(act.description)}</p>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1">${actProjectChipsHTML(act)}</div>
+                    <div class="text-xs text-gray-600 mt-1.5">${actTasksListHTML(act, 3)}</div>
                     ${isDone && act.submittedNote ? `
                       <p class="text-[11px] text-emerald-800 font-medium mt-1 bg-emerald-100/70 px-2.5 py-1 rounded-lg">
                         Catatan Submit: "${escapeHtml(act.submittedNote)}"
@@ -2264,7 +2410,10 @@
     async function createActivityByAdmin(e) {
       e.preventDefault();
       const titleInput = document.getElementById('newActTitle');
-      const descInput = document.getElementById('newActDesc');
+      const customerInput = document.getElementById('newActCustomer');
+      const projectInput = document.getElementById('newActProjectNo');
+      const tasks = [...document.querySelectorAll('#newActTasks .newActTask')].map(i => i.value.trim()).filter(Boolean);
+      if (!tasks.length) { openToast('Isi minimal satu deskripsi pekerjaan.', 'warning'); return; }
       const assigneeInput = document.getElementById('newActAssignee');
       const priorityInput = document.getElementById('newActPriority');
       if (!assigneeInput.value) { openToast('Belum ada anggota tim Electrical yang bisa ditugaskan.', 'warning'); return; }
@@ -2273,7 +2422,8 @@
       const d = new Date(Date.now() + 3 * 86400000), pad = n => String(n).padStart(2, '0');
       const deadline = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' 17:00';
       try {
-        const res = await elcApi({ action: 'elc_act_create', title: titleInput.value.trim(), description: descInput.value.trim(),
+        const res = await elcApi({ action: 'elc_act_create', title: titleInput.value.trim(), customerName: customerInput.value.trim(), projectNo: projectInput.value.trim().toUpperCase(),
+          tasks, description: tasks.join('\n'),   // description tetap dikirim agar kompatibel dengan server lama
           assigneeEmail: assigneeInput.value, priority: priorityInput.value, deadline });
         if (!res || !res.ok) { openToast((res && res.message) || 'Gagal membuat aktivitas', 'warning'); return; }
         state.activities.unshift(res.activity); actsSig = JSON.stringify(state.activities);
@@ -2486,6 +2636,7 @@
       updateNavStyles();
       renderSidebarActivities();
       renderWorkspace();
+      updateEodReminder();
       lucide.createIcons();
     }
 
