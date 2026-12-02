@@ -58,7 +58,7 @@
         <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Cari…" oninput="onSearch()" class="bg-transparent outline-none text-sm w-full" />
       </label>
-      <button type="button" class="ico" onclick="nav('ord')" aria-label="Keranjang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span id="cartN" class="absolute -top-2 left-3 text-[11px] font-semibold"></span><i id="cartDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-red-500"></i></button>
+      <button type="button" class="ico" onclick="nav('ambil')" aria-label="Keranjang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span id="cartN" class="absolute -top-2 left-3 text-[11px] font-semibold"></span><i id="cartDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-red-500"></i></button>
       <button type="button" class="ico hidden sm:block" onclick="location.href='index.html'" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM20 9h1a1 1 0 0 1 1 1v8l-3-2"/></svg></button>
       <button type="button" class="ico" onclick="nav('ord')" aria-label="Notifikasi order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><i id="bellDot" class="hidden absolute top-0 right-0 w-2 h-2 rounded-full bg-red-500"></i></button>
       <button type="button" class="ico" onclick="toast(S.me.name)" aria-label="Akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M5.5 19a7.5 7.5 0 0 1 13 0"/></svg></button>
@@ -104,13 +104,13 @@ async function load(quiet){
 function saveCart(){localStorage.setItem(CART_KEY,JSON.stringify(cart));const n=cart.length;$('cartN').textContent=n||'';$('cartDot').classList.toggle('hidden',!n)}
 
 function nav(v,id){view=v;if(v==='detail')curId=id;if(v==='adm'&&id!==undefined){editId=id;formImg=''}$('q').value='';render();$('main').scrollTop=0}
-function onSearch(){if(view==='detail'||view==='ord'||view==='adm')view='home';render()}
+function onSearch(){if(['detail','ord','ambil','pesan','adm'].includes(view))view='home';render()}
 function render(){
-  const on=view==='detail'?'home':view;
+  const on=view==='detail'?'home':(view==='ambil'||view==='pesan')?'ord':view;
   const tabs=[['rek','Rekomendasi'],['home','Beranda'],['ord','Pesanan']];if(S.isAdmin)tabs.push(['adm','Input Barang (Admin)']);
   $('nav').innerHTML=tabs.map(t=>'<button type="button" class="nav'+(t[0]===on?' on':'')+(t[0]==='adm'?' adm':'')+'" onclick="nav(\''+t[0]+'\')"><svg viewBox="0 0 24 24" fill="'+(t[0]===on?'currentColor':'none')+'" stroke="currentColor" stroke-width="2">'+IC[t[0]]+'</svg>'+t[1]+'</button>').join('');
   saveCart();
-  $('main').innerHTML={rek:vGrid,home:vGrid,detail:vDetail,ord:vOrders,adm:vAdmin}[view]();
+  $('main').innerHTML={rek:vGrid,home:vGrid,detail:vDetail,ord:vOrders,ambil:vAmbil,pesan:vPesan,adm:vAdmin}[view]();
 }
 
 /* ---------- Katalog ---------- */
@@ -142,27 +142,66 @@ function addCart(id,q){
   saveCart();toast('Ditambahkan ke keranjang.');
 }
 
-/* ---------- Pesanan (keranjang + riwayat) ---------- */
+/* ---------- Pesanan: tile, Ambil Barang, Pesan Barang, riwayat ---------- */
+const F={}; let pesanRows=[{name:'',brand:'',spec:'',qty:'',note:''}];
+const fv=k=>esc(F[k]??(S.me&&S.me[k])??'');
+function field(k,label,ro,ph){return'<div><label class="lbl !text-left !mb-1" for="f_'+k+'">'+label+'</label><input id="f_'+k+'" class="pill" '+(ro?'readonly ':'')+'maxlength="100" value="'+(k==='name'?esc(S.me.name):fv(k))+'" placeholder="'+(ph||'')+'" oninput="F.'+k+'=this.value"/></div>'}
+function pemesan(){return'<span class="inline-block bg-blue-900 rounded-full px-6 py-1.5 font-semibold">Data Pemesan</span><div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-4 mb-4">'+field('name','Nama',1)+field('divisi','Divisi')+field('customer','Nama Customer')+field('nik','Nomor Induk Karyawan')+field('project','Kode Project',0,'GMI26-E12')+field('note','Keterangan')+'</div>'}
+function sidePanel(total,btn,fn,extra){return'<div class="space-y-4"><div class="bg-white text-neutral-900 rounded-3xl p-5 text-center"><p class="font-semibold">Total</p><p class="mt-1"><span class="text-4xl font-semibold">'+total+'</span> <span class="text-lg ml-3">Item</span></p></div><button type="button" id="btnGo" onclick="'+fn+'" class="w-full rounded-3xl py-4 text-lg font-semibold text-neutral-900 cursor-pointer disabled:opacity-60" style="background:#ffd95a">'+btn+'</button>'+extra+'</div>'}
+const addBtn=fn=>'<button type="button" onclick="'+fn+'" class="w-full rounded-3xl py-3.5 bg-white text-neutral-900 font-semibold flex items-center justify-center gap-3 cursor-pointer">Tambah Item <span class="w-6 h-6 rounded-full bg-black text-white leading-6">+</span></button>';
+const tile=(fn,svg,t)=>'<button type="button" onclick="'+fn+'" class="w-32 h-32 rounded-2xl bg-white text-neutral-900 flex flex-col items-center justify-center gap-1 text-sm font-medium cursor-pointer"><svg class="w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">'+svg+'</svg>'+t+'</button>';
+
 function vOrders(){
-  const cartHtml=cart.length?'<div class="space-y-2">'+cart.map(c=>{const i=item(c.id);return'<div class="bg-white text-neutral-900 rounded-2xl p-3 flex items-center gap-3"><div class="w-12 h-12 flex items-center justify-center shrink-0">'+(i.image?'<img class="max-h-12" src="'+esc(i.image)+'" alt=""/>':'')+'</div><div class="flex-1 min-w-0 text-xs"><p class="font-semibold truncate">'+esc(i.name)+' <span class="font-normal">'+esc(i.brand)+'</span></p><p class="truncate">'+esc(i.spec)+' • stok '+fmt(i.qty)+'</p></div><input type="number" min="0" step="any" value="'+c.qty+'" onchange="setQty(\''+esc(c.id)+'\',this.value)" class="w-20 border border-neutral-300 rounded-full px-3 py-1 text-xs text-center" aria-label="Jumlah"/><span class="text-xs w-8">'+esc(i.unit)+'</span><button type="button" aria-label="Hapus" onclick="setQty(\''+esc(c.id)+'\',0)" class="text-lg text-neutral-400 hover:text-red-600 cursor-pointer">&times;</button></div>'}).join('')+'</div>'+
-    '<div class="flex flex-wrap items-end gap-3 mt-4"><div class="flex-1 min-w-[12rem]"><label class="lbl !text-left !mt-0" for="c_proj">Kode project</label><input id="c_proj" maxlength="30" placeholder="Contoh: GMI26-E12" class="pill !text-left uppercase"/></div><button type="button" id="btnOrder" class="btnw" onclick="checkout()">Kirim Order</button></div>'
-    :'<p class="text-sm text-neutral-400">Keranjang kosong. Pilih barang di Beranda.</p>';
-  const hist=S.orders.length?S.orders.map(o=>'<article class="bg-white text-neutral-900 rounded-2xl p-4 space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><p class="text-sm font-bold">'+esc(o.project)+' <span class="text-[11px] font-normal text-neutral-400">'+esc(o.id)+'</span></p><p class="text-[11px] text-neutral-500">'+esc(o.requesterName)+' • '+esc(o.createdAt)+'</p></div>'+
-    (S.isAdmin?'<select aria-label="Status" onchange="setStatus(\''+esc(o.id)+'\',this)" class="text-xs font-bold border border-neutral-300 rounded-lg px-2 py-1">'+STATUSES.map(s=>'<option'+(s===o.status?' selected':'')+'>'+s+'</option>').join('')+'</select>':'<span class="h-fit px-2 py-0.5 text-[10px] font-bold rounded-full '+(STATUS_CLS[o.status]||'')+'">'+esc(o.status)+'</span>')+'</div>'+
-    '<ul class="text-xs divide-y divide-neutral-100 border border-neutral-100 rounded-lg">'+o.items.map(i=>'<li class="px-3 py-1.5 flex justify-between gap-3"><span><b>'+esc(i.name)+'</b> '+esc(i.brand||'')+(i.spec?' <span class="text-neutral-500">— '+esc(i.spec)+'</span>':'')+'</span><span class="font-mono font-bold shrink-0">'+fmt(i.qty)+' '+esc(i.unit||'')+'</span></li>').join('')+'</ul></article>').join(''):'<p class="text-sm text-neutral-400">Belum ada order.</p>';
-  return'<h2 class="text-lg font-semibold mb-3">Keranjang</h2>'+cartHtml+'<h2 class="text-lg font-semibold mt-8 mb-3">'+(S.isAdmin?'Semua Order Masuk':'Riwayat Order Saya')+'</h2><div class="space-y-3">'+hist+'</div>';
+  const hist=S.orders.length?S.orders.map(o=>'<article class="bg-white text-neutral-900 rounded-2xl p-4 space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><p class="text-sm font-bold">'+esc(o.project)+' <span class="text-[11px] font-normal text-neutral-400">'+esc(o.id)+'</span> <span class="ml-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-neutral-200">'+(o.type==='Pesan'?'Pesan Barang':'Ambil Barang')+'</span></p><p class="text-[11px] text-neutral-500">'+esc(o.requesterName)+(o.divisi?' • '+esc(o.divisi):'')+' • '+esc(o.createdAt)+'</p><p class="text-[11px] text-neutral-500">'+esc(o.customer||'')+(o.note?' — '+esc(o.note):'')+'</p></div>'+
+    (S.isAdmin?'<select aria-label="Status" onchange="setStatus(\''+esc(o.id)+'\',this)" class="text-xs font-bold border border-neutral-300 rounded-lg px-2 py-1 h-fit">'+STATUSES.map(s=>'<option'+(s===o.status?' selected':'')+'>'+s+'</option>').join('')+'</select>':'<span class="h-fit px-2 py-0.5 text-[10px] font-bold rounded-full '+(STATUS_CLS[o.status]||'')+'">'+esc(o.status)+'</span>')+'</div>'+
+    '<ul class="text-xs divide-y divide-neutral-100 border border-neutral-100 rounded-lg">'+o.items.map(i=>'<li class="px-3 py-1.5 flex justify-between gap-3"><span><b>'+esc(i.name)+'</b> '+esc(i.brand||'')+(i.spec?' <span class="text-neutral-500">— '+esc(i.spec)+'</span>':'')+(i.note?' <i class="text-neutral-500">('+esc(i.note)+')</i>':'')+'</span><span class="font-mono font-bold shrink-0">'+fmt(i.qty)+' '+esc(i.unit||'')+'</span></li>').join('')+'</ul></article>').join(''):'<p class="text-sm text-neutral-400">Belum ada order.</p>';
+  return'<div class="flex flex-wrap gap-4">'+
+    tile("nav('pesan')",'<path d="M6 3h10l3 3v15H6zM9 9h6M9 13h6M9 17h3"/>','Pesan Barang')+
+    tile("nav('ambil')",'<path d="M2 3h3l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>','Ambil Barang')+'</div>'+
+    '<h2 class="text-lg font-semibold mt-8 mb-3">'+(S.isAdmin?'Semua Order Masuk':'Riwayat Order Saya')+'</h2><div class="space-y-3">'+hist+'</div>';
 }
-function setQty(id,v){v=Number(v);if(!(v>0))cart=cart.filter(c=>c.id!==id);else cart.find(c=>c.id===id).qty=v;const p=$('c_proj')?.value;render();if(p&&$('c_proj'))$('c_proj').value=p}
-async function checkout(){
-  const proj=$('c_proj').value.trim();if(!proj){toast('Isi kode project dulu.');$('c_proj').focus();return}
-  const btn=$('btnOrder');btn.disabled=true;btn.textContent='Mengirim…';
-  try{
-    const items=cart.map(c=>{const i=item(c.id);return{itemId:i.id,name:i.name,brand:i.brand,spec:i.spec,unit:i.unit,qty:c.qty}});
-    const res=await api({action:'shop_order_create',project:proj,items});
-    if(!res||!res.ok){toast((res&&res.message)||'Order gagal dikirim.');return}
-    toast(res.message);cart=[];saveCart();await load(true);
-  }catch(e){toast('Tidak dapat terhubung ke server.')}
-  finally{const b=$('btnOrder');if(b){b.disabled=false;b.textContent='Kirim Order'}}
+
+/* Ambil Barang (dari stok gudang) */
+function vAmbil(){
+  const cards=cart.length?cart.map(c=>{const i=item(c.id),over=c.qty>i.qty;return'<div class="bg-white text-neutral-900 rounded-2xl p-3 flex items-center gap-3"><div class="w-20 h-16 flex items-center justify-center shrink-0">'+(i.image?'<img class="max-h-16 max-w-full object-contain" src="'+esc(i.image)+'" alt=""/>':'')+'</div><div class="flex-1 min-w-0 text-xs"><p class="text-sm font-semibold truncate">'+esc(i.name)+'</p><p class="font-semibold truncate">'+esc(i.brand)+'</p><p class="truncate">'+esc(i.spec)+'</p>'+(over?'<p class="text-red-600 font-semibold">Stok hanya '+fmt(i.qty)+'</p>':'')+'</div><input type="number" min="0" step="any" value="'+c.qty+'" onchange="setQty(\''+esc(c.id)+'\',this.value)" class="w-16 border border-neutral-300 rounded-full px-2 py-1 text-xs text-center" aria-label="Jumlah"/><span class="text-xs w-10">'+esc(i.unit)+'</span><button type="button" aria-label="Hapus" onclick="setQty(\''+esc(c.id)+'\',0)" class="text-lg text-neutral-400 hover:text-red-600 cursor-pointer">&times;</button></div>'}).join(''):'<p class="text-sm text-neutral-400">Belum ada barang. Klik Tambah Item untuk memilih dari Beranda.</p>';
+  return'<div class="grid lg:grid-cols-[1fr_17rem] gap-6"><div>'+pemesan()+'<span class="inline-block bg-blue-900 rounded-full px-6 py-1.5 text-sm font-semibold mb-3">Barang yang akan diambil</span><div class="grid sm:grid-cols-2 gap-3">'+cards+'</div></div>'+sidePanel(cart.length,'Ambil Sekarang','ambilNow()',addBtn("nav('home')"))+'</div>';
+}
+function setQty(id,v){v=Number(v);if(!(v>0))cart=cart.filter(c=>c.id!==id);else cart.find(c=>c.id===id).qty=v;render()}
+function orderBase(type,items){return{action:'shop_order_create',type,project:F.project||'',customer:F.customer||'',nik:F.nik??S.me.nik??'',divisi:F.divisi??S.me.divisi??'',note:F.note||'',items}}
+async function sendOrder(payload,after){
+  const btn=$('btnGo');btn.disabled=true;
+  try{const res=await api(payload);if(!res||!res.ok){toast((res&&res.message)||'Order gagal dikirim.');return}toast(res.message);F.project=F.customer=F.note='';after();await load(true);nav('ord')}
+  catch(e){toast('Tidak dapat terhubung ke server.')}
+  finally{const b=$('btnGo');if(b)b.disabled=false}
+}
+function ambilNow(){
+  if(!cart.length){toast('Pilih barang dulu lewat Tambah Item.');return}
+  sendOrder(orderBase('Ambil',cart.map(c=>{const i=item(c.id);return{itemId:i.id,name:i.name,brand:i.brand,spec:i.spec,unit:i.unit,qty:c.qty}})),()=>{cart=[];saveCart()});
+}
+
+/* Pesan Barang (barang yang belum ada di gudang) */
+function vPesan(){
+  const hd='<div class="hidden sm:grid grid-cols-12 gap-3 text-center font-semibold text-sm mb-1"><span class="col-span-3">Nama Barang</span><span class="col-span-2">Merk</span><span class="col-span-3">Spesifikasi</span><span class="col-span-1">QTY</span><span class="col-span-2">Keterangan</span></div>';
+  const rows=pesanRows.map((r,n)=>{const inp=(k,span,ph,extra)=>'<input class="pill sm:col-span-'+span+' col-span-12" '+(extra||'maxlength="200"')+' placeholder="'+ph+'" aria-label="'+ph+'" value="'+esc(r[k])+'" oninput="pesanRows['+n+'].'+k+'=this.value"/>';
+    return'<div class="grid grid-cols-12 gap-3 items-center bg-neutral-900 sm:bg-transparent rounded-2xl p-2 sm:p-0">'+inp('name',3,'Nama Barang','maxlength="100"')+inp('brand',2,'Merk','maxlength="60"')+inp('spec',3,'Spesifikasi')+inp('qty',1,'QTY','type="number" min="0" step="any"')+inp('note',2,'Keterangan','maxlength="100"')+'<button type="button" aria-label="Hapus baris" onclick="delPesan('+n+')" class="col-span-12 sm:col-span-1 text-neutral-400 hover:text-red-500 text-lg cursor-pointer">&times;</button></div>'}).join('');
+  const extra='<button type="button" onclick="printPesan()" class="w-full rounded-3xl py-3.5 bg-white text-neutral-900 font-semibold cursor-pointer">Cetak Pesanan</button>'+addBtn('addPesan()');
+  return'<div class="grid lg:grid-cols-[1fr_17rem] gap-6"><div>'+pemesan()+'<span class="inline-block bg-blue-900 rounded-full px-6 py-1.5 text-sm font-semibold mb-3">Barang yang dipesan</span>'+hd+'<div class="space-y-2">'+rows+'</div></div>'+sidePanel(pesanRows.filter(r=>r.name.trim()).length,'Pesan Sekarang','pesanNow()',extra)+'</div>';
+}
+function addPesan(){pesanRows.push({name:'',brand:'',spec:'',qty:'',note:''});render()}
+function delPesan(n){if(pesanRows.length>1)pesanRows.splice(n,1);else pesanRows=[{name:'',brand:'',spec:'',qty:'',note:''}];render()}
+const pesanItems=()=>pesanRows.filter(r=>r.name.trim()||r.qty).map(r=>({name:r.name,brand:r.brand,spec:r.spec,qty:r.qty,note:r.note}));
+function pesanNow(){
+  const it=pesanItems();if(!it.length){toast('Isi minimal satu item.');return}
+  sendOrder(orderBase('Pesan',it),()=>{pesanRows=[{name:'',brand:'',spec:'',qty:'',note:''}]});
+}
+function printPesan(){
+  const it=pesanItems().filter(r=>r.name.trim());if(!it.length){toast('Isi minimal satu item.');return}
+  const w=window.open('','_blank');if(!w){toast('Pop-up diblokir browser.');return}
+  const h=(k,v)=>'<tr><td style="width:170px"><b>'+k+'</b></td><td>'+esc(v||'-')+'</td></tr>';
+  w.document.write('<html><head><title>Pesanan '+esc(F.project||'')+'</title><style>body{font-family:Arial,sans-serif;padding:24px;font-size:13px}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #444;padding:6px;text-align:left}</style></head><body><h2>Form Pesanan Barang</h2><p>PT. Global Mega Indonesia</p><table>'+
+    h('Nama',S.me.name)+h('Nomor Induk Karyawan',F.nik??S.me.nik)+h('Divisi',F.divisi??S.me.divisi)+h('Kode Project',(F.project||'').toUpperCase())+h('Nama Customer',F.customer)+h('Keterangan',F.note)+'</table><table><tr><th>No</th><th>Nama Barang</th><th>Merk</th><th>Spesifikasi</th><th>QTY</th><th>Keterangan</th></tr>'+
+    it.map((r,n)=>'<tr><td>'+(n+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.brand)+'</td><td>'+esc(r.spec)+'</td><td>'+esc(r.qty)+'</td><td>'+esc(r.note)+'</td></tr>').join('')+'</table><p>Tanggal cetak: '+new Date().toLocaleString('id-ID')+'</p></body></html>');
+  w.document.close();w.focus();w.print();
 }
 async function setStatus(id,sel){sel.disabled=true;try{const r=await api({action:'shop_order_status',id,status:sel.value});toast((r&&r.message)||'Gagal memperbarui status.')}catch(e){toast('Tidak dapat terhubung ke server.')}await load(true)}
 
