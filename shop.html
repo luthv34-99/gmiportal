@@ -1,320 +1,218 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Shop - PT. Global Mega Indonesia</title>
-  <link rel="manifest" href="manifest.webmanifest" />
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>GMI Shop - PT. Global Mega Indonesia</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0b0b0b" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:Poppins,ui-sans-serif,system-ui,sans-serif;background:#0b0b0b;color:#fff}
+  .pill{background:#fff;color:#111;border-radius:9999px;padding:.5rem 1rem;text-align:center;font-size:.8rem;width:100%;outline:none;border:0}
+  .pill:focus,.box:focus{box-shadow:0 0 0 3px #8b5cf6}
+  .box{background:#fff;color:#111;border-radius:1rem;padding:.75rem 1rem;width:100%;font-size:.8rem;outline:none;border:0}
+  .lbl{display:block;text-align:center;font-weight:600;font-size:.95rem;margin:.6rem 0 .2rem}
+  .btnw{background:#fff;color:#111;font-weight:700;border-radius:1rem;padding:.7rem 1.4rem;cursor:pointer}
+  .btnw:disabled{opacity:.6}
+  .nav{display:flex;align-items:center;gap:.6rem;padding:.5rem .9rem;border-radius:9999px;font-size:.8rem;font-weight:500;cursor:pointer;white-space:nowrap;text-align:left}
+  .nav.on{background:#fff;color:#111}.nav.on.adm{background:#ffd95a}
+  .nav svg{width:18px;height:18px;flex:none}.nav.on svg{color:#1d3fbf}
+  .card{background:#fafafa;color:#111;border-radius:1.5rem;padding:.7rem;cursor:pointer;position:relative}
+  .card .im{height:96px;display:flex;align-items:center;justify-content:center}
+  .card img{max-height:96px;max-width:100%;object-fit:contain}
+  .ico{width:26px;height:26px;cursor:pointer;position:relative}
+  :focus-visible{outline:2px solid #8b5cf6;outline-offset:2px}
+</style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body>
 
-  <header class="bg-slate-900 text-white shadow-md shrink-0 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 rounded-lg no-underline">&larr; Beranda</a>
-        <div class="bg-white px-2 py-1 rounded-lg shadow flex items-center">
-          <svg width="56" height="20" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo GMI">
-            <path d="M97 6H54C24 6 5 23 5 48C5 73 24 90 54 90H97V41H47V54H81V76H55C33 76 21 65 21 48C21 31 33 20 55 20H97V6Z" fill="#0F2C8C"/>
-            <path d="M98 6H128L165 65L173 6H203L227 90H208L190 25L181 90H163L122 25L141 90H122L98 6Z" fill="#0F2C8C"/>
-            <path d="M227 6H246V90H227V6Z" fill="#0F2C8C"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-sm sm:text-base font-bold leading-tight">Shop</h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Order barang &amp; stok gudang</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <div id="userBadge" class="hidden sm:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-xs">
-          <span id="uName" class="font-bold"></span><span id="uRole" class="text-[10px] text-slate-400"></span>
-        </div>
-        <button type="button" onclick="logout()" class="px-2.5 py-1.5 text-xs font-semibold bg-red-600/90 hover:bg-red-600 text-white rounded-lg cursor-pointer">Keluar</button>
-      </div>
-    </div>
-  </header>
-
-  <main id="loadingBox" class="flex-1 flex items-center justify-center text-sm text-slate-500">Memuat…</main>
-
-  <main id="needLogin" class="hidden flex-1 items-center justify-center p-4">
-    <div class="max-w-sm bg-white rounded-2xl shadow border border-slate-200 p-6 text-center space-y-3">
-      <h2 class="text-lg font-extrabold">Silakan masuk dulu</h2>
-      <p class="text-xs text-slate-500">Masuk lewat Beranda GMI Portal, lalu buka aplikasi Shop.</p>
-      <a href="index.html" class="inline-block px-4 py-2 text-xs font-bold bg-blue-600 text-white rounded-lg no-underline">Ke Beranda</a>
-    </div>
-  </main>
-
-  <main id="app" class="hidden flex-1 w-full max-w-5xl mx-auto px-4 py-5 space-y-4">
-    <div class="grid grid-cols-3 gap-1 bg-white rounded-xl p-1 border border-slate-200 text-xs font-bold" role="tablist">
-      <button type="button" id="tab_order" onclick="tab('order')" class="py-2 rounded-lg cursor-pointer">Order Barang</button>
-      <button type="button" id="tab_stock" onclick="tab('stock')" class="py-2 rounded-lg cursor-pointer">Stok Gudang</button>
-      <button type="button" id="tab_hist" onclick="tab('hist')" class="py-2 rounded-lg cursor-pointer">Riwayat Order</button>
-    </div>
-
-    <!-- FORM ORDER -->
-    <section id="pane_order" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-      <h2 class="text-sm font-extrabold text-slate-900">Form Order Barang</h2>
-      <form onsubmit="submitOrder(event)" class="mt-3 space-y-4" autocomplete="off">
-        <div class="grid sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1" for="f_req">Pemohon</label>
-            <input id="f_req" readonly class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-50 text-slate-700" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1" for="f_proj">Project (kode)</label>
-            <input id="f_proj" required maxlength="30" placeholder="Contoh: GMI26-E12" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg uppercase focus:ring-2 focus:ring-blue-500 outline-none" />
-          </div>
-        </div>
-        <div>
-          <p class="text-[11px] font-bold text-slate-700 mb-1">Item</p>
-          <div id="rows" class="space-y-2"></div>
-          <button type="button" onclick="addRow()" class="mt-2 px-3 py-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg cursor-pointer">+ Tambah item</button>
-        </div>
-        <datalist id="stockNames"></datalist>
-        <button type="submit" id="btnOrder" class="w-full sm:w-auto px-6 py-2.5 text-sm font-bold bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg shadow cursor-pointer">Kirim Order</button>
-      </form>
-    </section>
-
-    <!-- STOK GUDANG -->
-    <section id="pane_stock" class="hidden bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-extrabold text-slate-900">Stok Gudang</h2>
-        <div class="flex gap-2 w-full sm:w-auto">
-          <input id="stockQ" type="search" oninput="renderStock()" placeholder="Cari barang…" class="flex-1 sm:w-56 px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />
-          <button type="button" id="btnAddStock" onclick="openStock('')" class="hidden px-3 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">+ Barang</button>
-        </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs text-left">
-          <thead><tr class="bg-slate-100 text-slate-700"><th class="py-2 px-3 font-bold">Nama</th><th class="py-2 px-3 font-bold">Spesifikasi</th><th class="py-2 px-3 font-bold text-right">Stok</th><th class="py-2 px-3 font-bold">Diperbarui</th><th class="py-2 px-3"></th></tr></thead>
-          <tbody id="stockBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- RIWAYAT -->
-    <section id="pane_hist" class="hidden space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-extrabold text-slate-900" id="histTitle">Riwayat Order Saya</h2>
-        <input id="histQ" type="search" oninput="renderHist()" placeholder="Cari project / item…" class="w-full sm:w-56 px-3 py-2 text-xs border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />
-      </div>
-      <div id="histList" class="space-y-3"></div>
-    </section>
-  </main>
-
-  <!-- MODAL STOK (Admin) -->
-  <div id="stockModal" class="fixed inset-0 z-40 bg-slate-900/70 hidden items-center justify-center p-4" onclick="if(event.target===this) closeStock()">
-    <form onsubmit="saveStock(event)" class="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-5 space-y-3" autocomplete="off">
-      <h3 id="smTitle" class="text-sm font-extrabold">Barang</h3>
-      <input type="hidden" id="sm_id" />
-      <div><label class="block text-[11px] font-bold mb-1" for="sm_name">Nama barang</label><input id="sm_name" required maxlength="100" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" /></div>
-      <div><label class="block text-[11px] font-bold mb-1" for="sm_spec">Spesifikasi</label><input id="sm_spec" maxlength="200" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" /></div>
-      <div class="grid grid-cols-2 gap-3">
-        <div><label class="block text-[11px] font-bold mb-1" for="sm_qty">Jumlah stok</label><input id="sm_qty" type="number" min="0" step="any" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" /></div>
-        <div><label class="block text-[11px] font-bold mb-1" for="sm_unit">Satuan</label><input id="sm_unit" maxlength="20" placeholder="pcs, m, set…" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" /></div>
-      </div>
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button type="button" id="smDelete" onclick="deleteStock()" class="hidden px-3 py-2 text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg cursor-pointer">Hapus</button>
-        <span class="flex-1"></span>
-        <button type="button" onclick="closeStock()" class="px-3 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
-        <button type="submit" id="smSave" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg cursor-pointer">Simpan</button>
-      </div>
-    </form>
+<div id="loadingBox" class="h-screen flex items-center justify-center text-sm text-neutral-400">Memuat…</div>
+<div id="needLogin" class="hidden h-screen items-center justify-center p-4">
+  <div class="max-w-sm bg-white text-slate-800 rounded-2xl p-6 text-center space-y-3">
+    <h2 class="text-lg font-extrabold">Silakan masuk dulu</h2>
+    <p class="text-xs text-slate-500">Masuk lewat Beranda GMI Portal, lalu buka aplikasi Shop.</p>
+    <a href="index.html" class="inline-block px-4 py-2 text-xs font-bold bg-blue-600 text-white rounded-lg no-underline">Ke Beranda</a>
   </div>
+</div>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90vw] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+<div id="app" class="hidden flex-col md:flex-row h-screen">
+  <aside class="md:w-56 shrink-0 md:border-r border-neutral-700 p-3 flex md:flex-col gap-2 md:gap-1 overflow-x-auto md:overflow-visible">
+    <div class="hidden md:block mb-4 px-1">
+      <div class="flex items-end gap-2">
+        <svg width="62" height="24" viewBox="0 0 260 96" fill="none"><path d="M97 6H54C24 6 5 23 5 48C5 73 24 90 54 90H97V41H47V54H81V76H55C33 76 21 65 21 48C21 31 33 20 55 20H97V6Z" fill="#2f4fd0"/><path d="M98 6H128L165 65L173 6H203L227 90H208L190 25L181 90H163L122 25L141 90H122L98 6Z" fill="#2f4fd0"/><path d="M227 6H246V90H227V6Z" fill="#2f4fd0"/></svg>
+        <span class="font-bold text-lg leading-none">Shop</span>
+      </div>
+      <p class="text-[13px] mt-1">Pick whatever you need</p>
+    </div>
+    <nav id="nav" class="flex md:flex-col gap-1"></nav>
+    <button type="button" onclick="logout()" class="nav md:mt-auto ml-auto md:ml-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</button>
+  </aside>
 
-  <script>
-    const SESSION_KEY = 'gmi_shop_session_v1';
-    const PORTAL_SESSION_KEY = 'gmi_portal_session_v1';
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyJ0wb7hkwaYX-p3zXsrq4lt-uWintdnY4mFSY5G-2uvZsEOhHK0rZ2AfZyMn0SA3A3/exec';
-    const STATUSES = ['Menunggu', 'Diproses', 'Selesai', 'Ditolak'];
-    const STATUS_CLS = { Menunggu: 'bg-amber-100 text-amber-900', Diproses: 'bg-blue-100 text-blue-900', Selesai: 'bg-emerald-100 text-emerald-900', Ditolak: 'bg-red-100 text-red-900' };
-    let CONFIG_GAS_URL = '';
-    const S = { me: null, isAdmin: false, stock: [], orders: [] };
-    let rowSeq = 0;
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="px-4 sm:px-6 pt-4 pb-3 border-b border-neutral-700 flex items-center gap-3">
+      <label class="flex-1 flex items-center gap-3 border border-white rounded-full px-4 py-2">
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Cari…" oninput="onSearch()" class="bg-transparent outline-none text-sm w-full" />
+      </label>
+      <button type="button" class="ico" onclick="nav('ord')" aria-label="Keranjang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span id="cartN" class="absolute -top-2 left-3 text-[11px] font-semibold"></span><i id="cartDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-red-500"></i></button>
+      <button type="button" class="ico hidden sm:block" onclick="location.href='index.html'" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM20 9h1a1 1 0 0 1 1 1v8l-3-2"/></svg></button>
+      <button type="button" class="ico" onclick="nav('ord')" aria-label="Notifikasi order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg><i id="bellDot" class="hidden absolute top-0 right-0 w-2 h-2 rounded-full bg-red-500"></i></button>
+      <button type="button" class="ico" onclick="toast(S.me.name)" aria-label="Akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.2"/><path d="M5.5 19a7.5 7.5 0 0 1 13 0"/></svg></button>
+    </header>
+    <main id="main" class="flex-1 overflow-y-auto p-4 sm:p-6"></main>
+  </div>
+</div>
 
-    const $ = id => document.getElementById(id);
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const fmt = n => Number(n || 0).toLocaleString('id-ID');
-    function toast(m) { const t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.add('hidden'), 3500); }
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-[90vw] px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-xl"></div>
 
-    async function loadUrl() {
-      try {
-        const r = await fetch('webapp.txt?_=' + Date.now(), { cache: 'no-store' });
-        if (!r.ok) return;
-        for (const raw of (await r.text()).split(/\r?\n/)) {
-          const l = raw.trim();
-          if (l && !l.startsWith('#') && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(l)) { CONFIG_GAS_URL = l; break; }
-        }
-      } catch (e) {}
-    }
-    const urlReady = loadUrl();
+<script>
+const SESSION_KEY='gmi_shop_session_v1', PORTAL_SESSION_KEY='gmi_portal_session_v1', CART_KEY='gmi_shop_cart_v1';
+const DEFAULT_GAS_URL='https://script.google.com/macros/s/AKfycbyJ0wb7hkwaYX-p3zXsrq4lt-uWintdnY4mFSY5G-2uvZsEOhHK0rZ2AfZyMn0SA3A3/exec';
+const STATUSES=['Menunggu','Diproses','Selesai','Ditolak'];
+const STATUS_CLS={Menunggu:'bg-amber-100 text-amber-900',Diproses:'bg-blue-100 text-blue-900',Selesai:'bg-emerald-100 text-emerald-900',Ditolak:'bg-red-100 text-red-900'};
+const IC={rek:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',ord:'<path d="M5 8h14l-1 13H6zM9 8a3 3 0 0 1 6 0"/>',adm:'<path d="M5 8h14l-1 13H6zM9 8a3 3 0 0 1 6 0"/>'};
+let CONFIG_GAS_URL='';
+const S={me:null,isAdmin:false,stock:[],orders:[]};
+let view='rek', curId='', editId='', formImg='', cart=[];
+try{cart=JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch(e){}
 
-    function getSession() {
-      try {
-        const own = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-        if (own && own.sessionToken) return own;
-        const shared = JSON.parse(localStorage.getItem(PORTAL_SESSION_KEY) || 'null');
-        if (shared && shared.sessionToken) { localStorage.setItem(SESSION_KEY, JSON.stringify(shared)); return shared; }
-      } catch (e) {}
-      return null;
-    }
-    async function api(payload) {
-      await urlReady;
-      const body = { ...payload }, s = getSession();
-      if (s) body.sessionToken = s.sessionToken;
-      const r = await fetch(CONFIG_GAS_URL || DEFAULT_GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
-      return JSON.parse(await r.text());
-    }
-    function logout() {
-      const s = getSession();
-      if (s) api({ action: 'logout' }).catch(() => {});
-      localStorage.removeItem(SESSION_KEY); localStorage.removeItem(PORTAL_SESSION_KEY);
-      location.href = 'index.html';
-    }
-    function showOnly(id) {
-      ['loadingBox', 'needLogin', 'app'].forEach(x => { $(x).classList.toggle('hidden', x !== id); $(x).classList.toggle('flex', x === 'needLogin' && id === 'needLogin'); });
-    }
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('id-ID');
+const item=id=>S.stock.find(i=>i.id===id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),3500)}
 
-    function tab(name) {
-      ['order', 'stock', 'hist'].forEach(k => {
-        $('pane_' + k).classList.toggle('hidden', k !== name);
-        $('tab_' + k).className = 'py-2 rounded-lg cursor-pointer ' + (k === name ? 'bg-blue-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100');
-      });
-    }
+async function loadUrl(){try{const r=await fetch('webapp.txt?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;for(const raw of(await r.text()).split(/\r?\n/)){const l=raw.trim();if(l&&!l.startsWith('#')&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(l)){CONFIG_GAS_URL=l;break}}}catch(e){}}
+const urlReady=loadUrl();
+function getSession(){try{const own=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');if(own&&own.sessionToken)return own;const sh=JSON.parse(localStorage.getItem(PORTAL_SESSION_KEY)||'null');if(sh&&sh.sessionToken){localStorage.setItem(SESSION_KEY,JSON.stringify(sh));return sh}}catch(e){}return null}
+async function api(payload){await urlReady;const body={...payload},s=getSession();if(s)body.sessionToken=s.sessionToken;const r=await fetch(CONFIG_GAS_URL||DEFAULT_GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'});return JSON.parse(await r.text())}
+function logout(){if(getSession())api({action:'logout'}).catch(()=>{});localStorage.removeItem(SESSION_KEY);localStorage.removeItem(PORTAL_SESSION_KEY);location.href='index.html'}
+function showOnly(id){['loadingBox','needLogin','app'].forEach(x=>{const e=$(x);e.classList.toggle('hidden',x!==id);e.classList.toggle('flex',x===id&&x!=='loadingBox')})}
 
-    async function load(quiet) {
-      const res = await api({ action: 'shop_get' });
-      if (!res || !res.ok) { if (!quiet) { localStorage.removeItem(SESSION_KEY); showOnly('needLogin'); } else toast((res && res.message) || 'Gagal memuat data.'); return false; }
-      S.isAdmin = res.isAdmin; S.me = res.user; S.stock = res.stock; S.orders = res.orders;
-      $('uName').textContent = res.user.name; $('uRole').textContent = res.isAdmin ? '(Admin)' : '';
-      $('userBadge').classList.remove('hidden');
-      $('f_req').value = res.user.name;
-      $('btnAddStock').classList.toggle('hidden', !res.isAdmin);
-      $('histTitle').textContent = res.isAdmin ? 'Semua Order Masuk' : 'Riwayat Order Saya';
-      $('stockNames').innerHTML = Array.from(new Set(S.stock.map(i => i.name))).map(n => '<option value="' + esc(n) + '"></option>').join('');
-      renderStock(); renderHist();
-      return true;
-    }
+async function load(quiet){
+  const res=await api({action:'shop_get'});
+  if(!res||!res.ok){if(!quiet){localStorage.removeItem(SESSION_KEY);showOnly('needLogin')}else toast((res&&res.message)||'Gagal memuat data.');return false}
+  S.isAdmin=res.isAdmin;S.me=res.user;S.stock=res.stock;S.orders=res.orders;
+  cart=cart.filter(c=>item(c.id));saveCart();
+  $('bellDot').classList.toggle('hidden',!S.orders.some(o=>o.status==='Diproses'||o.status==='Selesai')||S.isAdmin);
+  render();return true;
+}
+function saveCart(){localStorage.setItem(CART_KEY,JSON.stringify(cart));const n=cart.length;$('cartN').textContent=n||'';$('cartDot').classList.toggle('hidden',!n)}
 
-    /* ---------- Form order ---------- */
-    function addRow() {
-      const id = ++rowSeq, d = document.createElement('div');
-      d.className = 'rounded-xl border border-slate-200 p-2.5 space-y-1.5'; d.dataset.row = id;
-      d.innerHTML = '<div class="grid grid-cols-12 gap-2">' +
-        '<input data-f="name" list="stockNames" maxlength="100" placeholder="Nama item" oninput="rowHint(' + id + ')" class="col-span-12 sm:col-span-5 px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />' +
-        '<input data-f="spec" list="spec_' + id + '" maxlength="200" placeholder="Spesifikasi" oninput="rowHint(' + id + ')" class="col-span-8 sm:col-span-4 px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />' +
-        '<input data-f="qty" type="number" min="0" step="any" placeholder="Qty" class="col-span-3 sm:col-span-2 px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />' +
-        '<button type="button" onclick="delRow(' + id + ')" aria-label="Hapus baris" class="col-span-1 text-slate-400 hover:text-red-600 text-lg font-bold cursor-pointer">&times;</button></div>' +
-        '<datalist id="spec_' + id + '"></datalist><p data-f="hint" class="text-[11px] text-slate-500 hidden"></p>';
-      $('rows').appendChild(d);
-    }
-    function delRow(id) {
-      const el = $('rows').querySelector('[data-row="' + id + '"]');
-      if (el && $('rows').children.length > 1) el.remove();
-    }
-    function rowHint(id) {
-      const el = $('rows').querySelector('[data-row="' + id + '"]'); if (!el) return;
-      const q = f => el.querySelector('[data-f="' + f + '"]');
-      const name = q('name').value.trim().toLowerCase(), spec = q('spec').value.trim().toLowerCase();
-      const same = S.stock.filter(i => i.name.toLowerCase() === name);
-      $('spec_' + id).innerHTML = same.filter(i => i.spec).map(i => '<option value="' + esc(i.spec) + '"></option>').join('');
-      const hit = same.find(i => i.spec.toLowerCase() === spec) || (same.length === 1 && !spec ? same[0] : null);
-      const h = q('hint');
-      if (hit) { h.textContent = 'Stok gudang: ' + fmt(hit.qty) + ' ' + (hit.unit || ''); h.className = 'text-[11px] ' + (hit.qty > 0 ? 'text-emerald-700' : 'text-red-600 font-semibold'); }
-      else h.className = 'text-[11px] text-slate-500 hidden';
-    }
-    async function submitOrder(e) {
-      e.preventDefault();
-      const items = [];
-      for (const el of $('rows').children) {
-        const v = f => el.querySelector('[data-f="' + f + '"]').value.trim();
-        if (!v('name') && !v('spec') && !v('qty')) continue;
-        items.push({ name: v('name'), spec: v('spec'), qty: v('qty') });
-      }
-      if (!items.length) { toast('Isi minimal satu item.'); return; }
-      const btn = $('btnOrder'); btn.disabled = true; btn.textContent = 'Mengirim…';
-      try {
-        const res = await api({ action: 'shop_order_create', project: $('f_proj').value, items });
-        if (!res || !res.ok) { toast((res && res.message) || 'Order gagal dikirim.'); return; }
-        toast(res.message);
-        $('f_proj').value = ''; $('rows').innerHTML = ''; addRow();
-        await load(true); tab('hist');
-      } catch (err) { toast('Tidak dapat terhubung ke server.'); }
-      finally { btn.disabled = false; btn.textContent = 'Kirim Order'; }
-    }
+function nav(v,id){view=v;if(v==='detail')curId=id;if(v==='adm'&&id!==undefined){editId=id;formImg=''}$('q').value='';render();$('main').scrollTop=0}
+function onSearch(){if(view==='detail'||view==='ord'||view==='adm')view='home';render()}
+function render(){
+  const on=view==='detail'?'home':view;
+  const tabs=[['rek','Rekomendasi'],['home','Beranda'],['ord','Pesanan']];if(S.isAdmin)tabs.push(['adm','Input Barang (Admin)']);
+  $('nav').innerHTML=tabs.map(t=>'<button type="button" class="nav'+(t[0]===on?' on':'')+(t[0]==='adm'?' adm':'')+'" onclick="nav(\''+t[0]+'\')"><svg viewBox="0 0 24 24" fill="'+(t[0]===on?'currentColor':'none')+'" stroke="currentColor" stroke-width="2">'+IC[t[0]]+'</svg>'+t[1]+'</button>').join('');
+  saveCart();
+  $('main').innerHTML={rek:vGrid,home:vGrid,detail:vDetail,ord:vOrders,adm:vAdmin}[view]();
+}
 
-    /* ---------- Stok ---------- */
-    function renderStock() {
-      const q = $('stockQ').value.trim().toLowerCase();
-      const list = S.stock.filter(i => !q || (i.name + ' ' + i.spec).toLowerCase().includes(q));
-      $('stockBody').innerHTML = list.length ? list.map(i =>
-        '<tr><td class="py-2 px-3 font-semibold text-slate-900">' + esc(i.name) + '</td><td class="py-2 px-3 text-slate-600">' + esc(i.spec || '-') + '</td>' +
-        '<td class="py-2 px-3 text-right font-mono font-bold ' + (i.qty > 0 ? 'text-slate-900' : 'text-red-600') + '">' + fmt(i.qty) + ' <span class="font-normal text-slate-500">' + esc(i.unit) + '</span></td>' +
-        '<td class="py-2 px-3 text-slate-500">' + esc(i.updatedAt || '-') + '</td>' +
-        '<td class="py-2 px-3 text-right">' + (S.isAdmin ? '<button type="button" onclick="openStock(\'' + esc(i.id) + '\')" class="px-2.5 py-1 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Update</button>' : '') + '</td></tr>'
-      ).join('') : '<tr><td colspan="5" class="py-8 text-center text-slate-400">' + (S.stock.length ? 'Tidak ada barang yang cocok.' : 'Belum ada data stok.') + '</td></tr>';
-    }
-    function openStock(id) {
-      const it = S.stock.find(i => i.id === id) || { id: '', name: '', spec: '', unit: '', qty: '' };
-      $('sm_id').value = it.id; $('sm_name').value = it.name; $('sm_spec').value = it.spec; $('sm_unit').value = it.unit; $('sm_qty').value = it.qty;
-      $('smTitle').textContent = it.id ? 'Update Stok Barang' : 'Tambah Barang';
-      $('smDelete').classList.toggle('hidden', !it.id);
-      $('stockModal').classList.remove('hidden'); $('stockModal').classList.add('flex'); $('sm_name').focus();
-    }
-    function closeStock() { $('stockModal').classList.add('hidden'); $('stockModal').classList.remove('flex'); }
-    async function saveStock(e) {
-      e.preventDefault();
-      const btn = $('smSave'); btn.disabled = true;
-      try {
-        const res = await api({ action: 'shop_stock_save', id: $('sm_id').value, name: $('sm_name').value, spec: $('sm_spec').value, unit: $('sm_unit').value, qty: $('sm_qty').value });
-        if (!res || !res.ok) { toast((res && res.message) || 'Gagal menyimpan.'); return; }
-        closeStock(); toast(res.message); await load(true);
-      } catch (err) { toast('Tidak dapat terhubung ke server.'); }
-      finally { btn.disabled = false; }
-    }
-    async function deleteStock() {
-      if (!confirm('Hapus barang ini dari stok gudang?')) return;
-      try {
-        const res = await api({ action: 'shop_stock_delete', id: $('sm_id').value });
-        if (!res || !res.ok) { toast((res && res.message) || 'Gagal menghapus.'); return; }
-        closeStock(); toast(res.message); await load(true);
-      } catch (err) { toast('Tidak dapat terhubung ke server.'); }
-    }
+/* ---------- Katalog ---------- */
+function vGrid(){
+  const q=$('q').value.trim().toLowerCase();
+  let list=S.stock.filter(i=>!q||(i.name+' '+i.brand+' '+i.spec).toLowerCase().includes(q));
+  if(view==='rek'&&!q)list=list.filter(i=>i.qty>0);
+  if(!list.length)return'<p class="text-center text-sm text-neutral-400 py-16">'+(S.stock.length?'Tidak ada barang yang cocok.':'Belum ada barang. '+(S.isAdmin?'Tambahkan lewat menu Input Barang.':'Hubungi Admin gudang.'))+'</p>';
+  return'<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">'+list.map(i=>
+    '<div class="card" tabindex="0" onclick="nav(\'detail\',\''+esc(i.id)+'\')" onkeydown="if(event.key===\'Enter\')nav(\'detail\',\''+esc(i.id)+'\')">'+
+    '<div class="im">'+(i.image?'<img src="'+esc(i.image)+'" alt="'+esc(i.name)+'"/>':'<span class="text-xs text-neutral-400">Tanpa foto</span>')+'</div>'+
+    '<p class="mt-2 font-medium text-[15px] leading-tight">'+esc(i.name)+'</p><p class="text-xs font-semibold">'+esc(i.brand)+'</p><p class="text-xs">'+esc(i.spec)+'</p>'+
+    '<p class="text-xs pr-8 '+(i.qty>0?'':'text-red-600 font-semibold')+'">Stock : '+fmt(i.qty)+' '+esc(i.unit)+'</p>'+
+    '<button type="button" aria-label="Tambah ke keranjang" onclick="event.stopPropagation();addCart(\''+esc(i.id)+'\',1)" class="absolute right-3 bottom-3 w-6 h-6 rounded-full bg-black text-white text-base leading-none cursor-pointer">+</button></div>').join('')+'</div>';
+}
+function vDetail(){
+  const i=item(curId);if(!i)return'<p class="text-neutral-400">Barang tidak ditemukan.</p>';
+  return'<h2 class="text-xl font-semibold">'+esc(i.name)+' '+esc(i.spec)+'</h2><div class="grid md:grid-cols-2 gap-6 mt-3">'+
+    '<div class="bg-neutral-50 rounded-3xl h-56 md:h-64 flex items-center justify-center p-4">'+(i.image?'<img class="max-h-full max-w-full object-contain" src="'+esc(i.image)+'" alt=""/>':'<span class="text-sm text-neutral-400">Tanpa foto</span>')+'</div>'+
+    '<div><span class="lbl">Nama Barang</span><div class="pill">'+esc(i.name)+'</div><span class="lbl">Merk</span><div class="pill">'+esc(i.brand||'-')+'</div><span class="lbl">Spesifikasi</span><div class="pill">'+esc(i.spec||'-')+'</div></div></div>'+
+    '<span class="lbl">Deskripsi</span><div class="box min-h-[6rem] whitespace-pre-wrap">'+esc(i.desc)+'</div>'+
+    '<div class="flex flex-wrap items-end justify-between gap-4 mt-4"><div><span class="lbl">Jumlah</span><div class="flex gap-3 items-center"><input id="d_qty" type="number" min="0" step="any" value="1" class="pill !w-28"/><div class="pill !w-20">'+esc(i.unit||'Pcs')+'</div></div>'+
+    '<p class="text-xs mt-2 '+(i.qty>0?'text-emerald-400':'text-red-400')+'">Stok gudang: '+fmt(i.qty)+' '+esc(i.unit)+'</p></div>'+
+    '<button type="button" class="btnw" onclick="addCart(\''+esc(i.id)+'\',document.getElementById(\'d_qty\').value)">Tambahkan<br/>Keranjang</button></div>';
+}
+function addCart(id,q){
+  q=Number(q);if(!(q>0)){toast('Jumlah tidak valid.');return}
+  const c=cart.find(x=>x.id===id);if(c)c.qty+=q;else cart.push({id,qty:q});
+  saveCart();toast('Ditambahkan ke keranjang.');
+}
 
-    /* ---------- Riwayat ---------- */
-    function renderHist() {
-      const q = $('histQ').value.trim().toLowerCase();
-      const list = S.orders.filter(o => !q || (o.project + ' ' + o.requesterName + ' ' + o.id + ' ' + o.items.map(i => i.name + ' ' + i.spec).join(' ')).toLowerCase().includes(q));
-      $('histList').innerHTML = list.length ? list.map(o =>
-        '<article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">' +
-        '<div class="flex flex-wrap items-start justify-between gap-2"><div><p class="text-sm font-extrabold text-slate-900">' + esc(o.project) + ' <span class="text-[11px] font-semibold text-slate-400">' + esc(o.id) + '</span></p>' +
-        '<p class="text-[11px] text-slate-500">' + esc(o.requesterName) + ' • ' + esc(o.createdAt) + '</p></div>' +
-        (S.isAdmin
-          ? '<select onchange="setStatus(\'' + esc(o.id) + '\', this)" class="text-xs font-bold border border-slate-300 rounded-lg px-2 py-1 cursor-pointer">' + STATUSES.map(s => '<option' + (s === o.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>'
-          : '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full ' + (STATUS_CLS[o.status] || 'bg-slate-100 text-slate-700') + '">' + esc(o.status) + '</span>') + '</div>' +
-        '<ul class="text-xs divide-y divide-slate-100 border border-slate-100 rounded-lg">' + o.items.map(i => '<li class="px-3 py-1.5 flex justify-between gap-3"><span><b>' + esc(i.name) + '</b>' + (i.spec ? ' <span class="text-slate-500">— ' + esc(i.spec) + '</span>' : '') + '</span><span class="font-mono font-bold shrink-0">' + fmt(i.qty) + '</span></li>').join('') + '</ul></article>'
-      ).join('') : '<p class="text-center text-xs text-slate-400 py-8">Belum ada order.</p>';
-    }
-    async function setStatus(id, sel) {
-      sel.disabled = true;
-      try {
-        const res = await api({ action: 'shop_order_status', id, status: sel.value });
-        toast((res && res.message) || 'Gagal memperbarui status.');
-      } catch (err) { toast('Tidak dapat terhubung ke server.'); }
-      await load(true);
-    }
+/* ---------- Pesanan (keranjang + riwayat) ---------- */
+function vOrders(){
+  const cartHtml=cart.length?'<div class="space-y-2">'+cart.map(c=>{const i=item(c.id);return'<div class="bg-white text-neutral-900 rounded-2xl p-3 flex items-center gap-3"><div class="w-12 h-12 flex items-center justify-center shrink-0">'+(i.image?'<img class="max-h-12" src="'+esc(i.image)+'" alt=""/>':'')+'</div><div class="flex-1 min-w-0 text-xs"><p class="font-semibold truncate">'+esc(i.name)+' <span class="font-normal">'+esc(i.brand)+'</span></p><p class="truncate">'+esc(i.spec)+' • stok '+fmt(i.qty)+'</p></div><input type="number" min="0" step="any" value="'+c.qty+'" onchange="setQty(\''+esc(c.id)+'\',this.value)" class="w-20 border border-neutral-300 rounded-full px-3 py-1 text-xs text-center" aria-label="Jumlah"/><span class="text-xs w-8">'+esc(i.unit)+'</span><button type="button" aria-label="Hapus" onclick="setQty(\''+esc(c.id)+'\',0)" class="text-lg text-neutral-400 hover:text-red-600 cursor-pointer">&times;</button></div>'}).join('')+'</div>'+
+    '<div class="flex flex-wrap items-end gap-3 mt-4"><div class="flex-1 min-w-[12rem]"><label class="lbl !text-left !mt-0" for="c_proj">Kode project</label><input id="c_proj" maxlength="30" placeholder="Contoh: GMI26-E12" class="pill !text-left uppercase"/></div><button type="button" id="btnOrder" class="btnw" onclick="checkout()">Kirim Order</button></div>'
+    :'<p class="text-sm text-neutral-400">Keranjang kosong. Pilih barang di Beranda.</p>';
+  const hist=S.orders.length?S.orders.map(o=>'<article class="bg-white text-neutral-900 rounded-2xl p-4 space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><p class="text-sm font-bold">'+esc(o.project)+' <span class="text-[11px] font-normal text-neutral-400">'+esc(o.id)+'</span></p><p class="text-[11px] text-neutral-500">'+esc(o.requesterName)+' • '+esc(o.createdAt)+'</p></div>'+
+    (S.isAdmin?'<select aria-label="Status" onchange="setStatus(\''+esc(o.id)+'\',this)" class="text-xs font-bold border border-neutral-300 rounded-lg px-2 py-1">'+STATUSES.map(s=>'<option'+(s===o.status?' selected':'')+'>'+s+'</option>').join('')+'</select>':'<span class="h-fit px-2 py-0.5 text-[10px] font-bold rounded-full '+(STATUS_CLS[o.status]||'')+'">'+esc(o.status)+'</span>')+'</div>'+
+    '<ul class="text-xs divide-y divide-neutral-100 border border-neutral-100 rounded-lg">'+o.items.map(i=>'<li class="px-3 py-1.5 flex justify-between gap-3"><span><b>'+esc(i.name)+'</b> '+esc(i.brand||'')+(i.spec?' <span class="text-neutral-500">— '+esc(i.spec)+'</span>':'')+'</span><span class="font-mono font-bold shrink-0">'+fmt(i.qty)+' '+esc(i.unit||'')+'</span></li>').join('')+'</ul></article>').join(''):'<p class="text-sm text-neutral-400">Belum ada order.</p>';
+  return'<h2 class="text-lg font-semibold mb-3">Keranjang</h2>'+cartHtml+'<h2 class="text-lg font-semibold mt-8 mb-3">'+(S.isAdmin?'Semua Order Masuk':'Riwayat Order Saya')+'</h2><div class="space-y-3">'+hist+'</div>';
+}
+function setQty(id,v){v=Number(v);if(!(v>0))cart=cart.filter(c=>c.id!==id);else cart.find(c=>c.id===id).qty=v;const p=$('c_proj')?.value;render();if(p&&$('c_proj'))$('c_proj').value=p}
+async function checkout(){
+  const proj=$('c_proj').value.trim();if(!proj){toast('Isi kode project dulu.');$('c_proj').focus();return}
+  const btn=$('btnOrder');btn.disabled=true;btn.textContent='Mengirim…';
+  try{
+    const items=cart.map(c=>{const i=item(c.id);return{itemId:i.id,name:i.name,brand:i.brand,spec:i.spec,unit:i.unit,qty:c.qty}});
+    const res=await api({action:'shop_order_create',project:proj,items});
+    if(!res||!res.ok){toast((res&&res.message)||'Order gagal dikirim.');return}
+    toast(res.message);cart=[];saveCart();await load(true);
+  }catch(e){toast('Tidak dapat terhubung ke server.')}
+  finally{const b=$('btnOrder');if(b){b.disabled=false;b.textContent='Kirim Order'}}
+}
+async function setStatus(id,sel){sel.disabled=true;try{const r=await api({action:'shop_order_status',id,status:sel.value});toast((r&&r.message)||'Gagal memperbarui status.')}catch(e){toast('Tidak dapat terhubung ke server.')}await load(true)}
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      tab('order'); addRow();
-      if (!getSession()) { showOnly('needLogin'); return; }
-      try { if (await load(false)) showOnly('app'); }
-      catch (e) { showOnly('needLogin'); }
-    });
-  </script>
+/* ---------- Input Barang (Admin) ---------- */
+function vAdmin(){
+  const i=item(editId)||{id:'',name:'',brand:'',spec:'',unit:'',qty:'',desc:'',image:''}, img=formImg||i.image;
+  const list=S.stock.map(s=>'<tr class="border-t border-neutral-700"><td class="py-2 pr-3">'+esc(s.name)+'</td><td class="pr-3">'+esc(s.brand)+'</td><td class="pr-3">'+esc(s.spec)+'</td><td class="pr-3 text-right font-mono">'+fmt(s.qty)+' '+esc(s.unit)+'</td><td class="text-right"><button type="button" onclick="nav(\'adm\',\''+esc(s.id)+'\')" class="text-xs underline cursor-pointer">Edit</button></td></tr>').join('');
+  return'<h2 class="text-center text-xl font-semibold">'+(i.id?'Update Barang':'Registrasi Barang')+'</h2>'+
+  '<form onsubmit="saveItem(event)" autocomplete="off"><div class="grid md:grid-cols-2 gap-6 mt-3">'+
+    '<label class="bg-neutral-50 rounded-3xl h-56 md:h-64 flex flex-col items-center justify-center p-4 cursor-pointer text-neutral-500 text-xs focus-within:ring-4 ring-violet-500">'+(img?'<img id="pv" class="max-h-full max-w-full object-contain" src="'+esc(img)+'" alt=""/>':'<span id="pv">Klik untuk pilih foto barang</span>')+'<input type="file" accept="image/*" class="sr-only" onchange="pickImg(this)"/></label>'+
+    '<div><label class="lbl" for="a_name">Nama Barang</label><input id="a_name" required maxlength="100" class="pill" value="'+esc(i.name)+'"/><label class="lbl" for="a_brand">Merk</label><input id="a_brand" maxlength="60" class="pill" value="'+esc(i.brand)+'"/><label class="lbl" for="a_spec">Spesifikasi</label><input id="a_spec" maxlength="200" class="pill" value="'+esc(i.spec)+'"/></div></div>'+
+  '<label class="lbl" for="a_desc">Deskripsi</label><textarea id="a_desc" maxlength="1000" rows="3" class="box">'+esc(i.desc)+'</textarea>'+
+  '<div class="flex flex-wrap items-end justify-between gap-4 mt-4"><div><span class="lbl">Jumlah</span><div class="flex gap-3"><input id="a_qty" type="number" min="0" step="any" required class="pill !w-28" value="'+esc(i.qty)+'" aria-label="Jumlah stok"/><input id="a_unit" maxlength="20" placeholder="Pcs" class="pill !w-24" value="'+esc(i.unit)+'" aria-label="Satuan"/></div></div>'+
+  '<div class="flex gap-2">'+(i.id?'<button type="button" class="btnw !bg-red-100 !text-red-700" onclick="delItem()">Hapus</button><button type="button" class="btnw" onclick="nav(\'adm\',\'\')">Barang baru</button>':'')+'<button type="submit" id="btnSave" class="btnw">'+(i.id?'UPDATE BARANG':'SIMPAN BARANG')+'</button></div></div></form>'+
+  '<h3 class="text-base font-semibold mt-8 mb-2">Daftar barang</h3><div class="overflow-x-auto"><table class="w-full text-xs text-left"><tbody>'+(list||'<tr><td class="text-neutral-400 py-4">Belum ada barang.</td></tr>')+'</tbody></table></div>';
+}
+function pickImg(inp){
+  const f=inp.files[0];if(!f)return;
+  const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{
+    const m=320,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>44000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
+    URL.revokeObjectURL(u);
+    if(d.length>44000){toast('Foto terlalu besar, pilih foto lain.');return}
+    formImg=d;const pv=$('pv');if(pv.tagName==='IMG')pv.src=d;else pv.outerHTML='<img id="pv" class="max-h-full max-w-full object-contain" src="'+d+'" alt=""/>';
+  };
+  img.onerror=()=>toast('File foto tidak bisa dibaca.');img.src=u;
+}
+async function saveItem(e){
+  e.preventDefault();const btn=$('btnSave');btn.disabled=true;
+  try{
+    const res=await api({action:'shop_stock_save',id:editId,name:$('a_name').value,brand:$('a_brand').value,spec:$('a_spec').value,unit:$('a_unit').value,qty:$('a_qty').value,desc:$('a_desc').value,image:formImg});
+    if(!res||!res.ok){toast((res&&res.message)||'Gagal menyimpan.');return}
+    toast(res.message);editId='';formImg='';await load(true);
+  }catch(err){toast('Tidak dapat terhubung ke server.')}
+  finally{const b=$('btnSave');if(b)b.disabled=false}
+}
+async function delItem(){
+  if(!confirm('Hapus barang ini dari stok gudang?'))return;
+  try{const res=await api({action:'shop_stock_delete',id:editId});if(!res||!res.ok){toast((res&&res.message)||'Gagal menghapus.');return}toast(res.message);editId='';formImg='';await load(true)}
+  catch(err){toast('Tidak dapat terhubung ke server.')}
+}
+
+window.addEventListener('DOMContentLoaded',async()=>{
+  saveCart();
+  if(!getSession()){showOnly('needLogin');return}
+  try{if(await load(false))showOnly('app')}catch(e){showOnly('needLogin')}
+});
+</script>
 </body>
 </html>
