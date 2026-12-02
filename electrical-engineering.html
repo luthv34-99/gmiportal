@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GMI Portal - Electrical Engineering Division</title>
+  <script>
+    // Halaman divisi hanya untuk pengguna yang sudah masuk lewat GMI Portal
+    try { var s = JSON.parse(localStorage.getItem('gmi_portal_session_v1') || 'null'); if (!s || !s.sessionToken) location.replace('index.html'); }
+    catch (e) { location.replace('index.html'); }
+  </script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            gmiBlue: '#0b44a8',
+            gmiDark: '#0a0a0a',
+            gmiPanel: '#121212',
+            gmiBorder: '#262626',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0a0a0a;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom scrollbar for dark mode */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2e2e;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #484848;
+    }
+    .white-scrollbar::-webkit-scrollbar-track {
+      background: #f3f4f6;
+      border-radius: 9999px;
+    }
+    .white-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row bg-[#0a0a0a] text-white selection:bg-blue-600 selection:text-white">
+
+  <!-- MOBILE HEADER (Visible only on small screens) -->
+  <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-[#0a0a0a] border-b border-[#262626] sticky top-0 z-40">
+    <div class="flex items-center gap-2">
+      <button id="mobileMenuBtn" class="p-2 rounded-xl bg-[#181818] text-white hover:bg-[#242424] transition">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <div>
+        <div class="flex items-center gap-1 leading-none">
+          <span class="text-xl font-extrabold tracking-tight text-[#0b44a8]">GMI</span>
+          <span class="text-sm font-bold tracking-wide text-white">PORTAL</span>
+        </div>
+        <p class="text-[9px] font-semibold tracking-wider text-gray-300 uppercase">Electrical Engineering Division</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleRole()" id="mobileRoleBadge" class="px-2.5 py-1.5 rounded-full text-xs font-bold bg-[#181818] border border-gray-700 text-amber-400 flex items-center gap-1.5">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        <span>User</span>
+      </button>
+      <button id="mobileRightDrawerBtn" class="p-2 rounded-xl bg-[#181818] text-white hover:bg-[#242424] transition relative">
+        <i data-lucide="user-circle" class="w-5 h-5"></i>
+        <span id="mobilePendingDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- LEFT SIDEBAR (Navigation & Role Switcher) -->
+  <aside id="leftSidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#0a0a0a] border-r border-[#262626] flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out shrink-0">
+    <div>
+      <!-- Brand Logo Header -->
+      <div class="px-5 pt-5 pb-4 border-b border-[#262626] flex items-center justify-between">
+        <div>
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-3xl font-black tracking-tighter text-[#0d47a1]" style="text-shadow: 0 0 1px rgba(255,255,255,0.15);">GMI</span>
+            <span class="text-base font-extrabold tracking-wide text-white">PORTAL</span>
+          </div>
+          <p class="text-[10px] font-bold tracking-wider text-gray-200 uppercase mt-0.5 leading-tight">
+            ELECTRICAL ENGINEERING<br/>DIVISION
+          </p>
+        </div>
+        <button id="closeLeftSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="px-4 py-6 space-y-2" id="sidebarNav">
+        <button onclick="setActiveNav('dasbor')" data-nav="dasbor" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-sm font-bold transition-all bg-white text-black shadow-sm">
+          <i data-lucide="layout-grid" class="w-4 h-4 fill-current"></i>
+          <span data-i18n="nav_dashboard">Dasbor</span>
+        </button>
+
+        <button onclick="setActiveNav('beranda')" data-nav="beranda" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-sm font-semibold text-gray-200 hover:bg-[#1a1a1a] transition-all">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span data-i18n="nav_home">Beranda</span>
+        </button>
+
+        <button onclick="setActiveNav('profil')" data-nav="profil" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-sm font-semibold text-gray-200 hover:bg-[#1a1a1a] transition-all">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span data-i18n="nav_profile">Profil</span>
+        </button>
+
+        <button onclick="setActiveNav('pengaturan')" data-nav="pengaturan" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-sm font-semibold text-gray-200 hover:bg-[#1a1a1a] transition-all">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span data-i18n="nav_settings">Pengaturan</span>
+        </button>
+
+        <button onclick="setActiveNav('pesanan')" data-nav="pesanan" class="nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-sm font-semibold text-gray-200 hover:bg-[#1a1a1a] transition-all relative">
+          <div class="relative">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span id="orderRedDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-red-500"></span>
+          </div>
+          <span data-i18n="nav_orders">Pesanan</span>
+          <span id="orderCountBadge" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#222] text-gray-300">2</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Role Switcher & Logout Footer -->
+    <div class="p-4 space-y-3 border-t border-[#262626]">
+      <a href="index.html" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-gray-200 hover:text-white hover:bg-[#181818] transition no-underline">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Kembali ke GMI Portal</span>
+      </a>
+      <!-- Role Simulation Switcher -->
+      <div class="p-3 rounded-2xl bg-[#141414] border border-[#2a2a2a]">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] uppercase tracking-wider font-bold text-gray-400" data-i18n="role_label">Akses Peran (Simulasi)</span>
+          <span id="roleIndicatorDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </div>
+        <button onclick="toggleRole()" id="roleSwitchBtn" class="w-full py-2 px-3 rounded-xl bg-[#202020] hover:bg-[#2a2a2a] border border-[#333] text-xs font-bold text-white flex items-center justify-between transition">
+          <span id="currentRoleText">User: Ketut Susilo</span>
+          <i data-lucide="repeat" class="w-3.5 h-3.5 text-blue-400"></i>
+        </button>
+        <p id="roleHelperText" class="text-[10px] text-gray-400 mt-1.5 leading-snug">
+          Klik untuk beralih ke <strong class="text-amber-400">Admin ELC</strong> & buat tugas baru.
+        </p>
+      </div>
+
+      <!-- Logout Button -->
+      <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold text-gray-200 hover:text-red-400 hover:bg-[#181818] transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+        <span data-i18n="nav_logout">Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- CENTER MAIN CONTENT AREA -->
+  <main class="flex-1 flex flex-col min-w-0 bg-[#0a0a0a]">
+    <!-- Top Header Bar -->
+    <div class="px-5 lg:px-7 py-4 border-b border-[#262626] flex items-center justify-between gap-4">
+      <!-- Search Pill Input -->
+      <div class="relative flex-1 max-w-xl">
+        <i data-lucide="search" class="w-4 h-4 text-gray-300 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          type="text"
+          id="globalSearchInput"
+          oninput="handleSearch(this.value)"
+          placeholder="Cari..."
+          class="w-full bg-[#0f0f0f] border border-gray-500/80 focus:border-white rounded-full pl-11 pr-4 py-2 text-sm text-white placeholder-gray-300 outline-none transition"
+        />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- Top Right Action Icons (Chat, Notification, Profile) -->
+      <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+        <!-- Role Quick Toggle Pill for Desktop -->
+        <button onclick="toggleRole()" id="topRolePill" class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-[#151515] border-gray-700 hover:border-amber-400 text-gray-200">
+          <i data-lucide="user-cog" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="topRoleLabel">Mode: User (ELC)</span>
+        </button>
+
+        <!-- Chat Icon -->
+        <button onclick="openToast('Pesan Tim ELC: Semua sistem panel kontrol dalam kondisi normal.', 'info')" class="p-2 rounded-full hover:bg-[#1a1a1a] text-white transition relative" title="Pesan">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Notification Bell -->
+        <div class="relative">
+          <button onclick="toggleNotifDropdown()" class="p-2 rounded-full hover:bg-[#1a1a1a] text-white transition relative" title="Notifikasi">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span id="notifBadgeCount" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-red-600 text-[10px] font-bold flex items-center justify-center">3</span>
+          </button>
+          <!-- Notification Dropdown -->
+          <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-72 bg-[#161616] border border-[#2e2e2e] rounded-2xl shadow-2xl p-3 z-50">
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#2a2a2a]">
+              <span class="text-xs font-bold text-white">Notifikasi Aktivitas</span>
+              <span class="text-[10px] text-blue-400 font-semibold">Admin ELC</span>
+            </div>
+            <div id="notifList" class="space-y-2 max-h-60 overflow-y-auto text-xs">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- User Circle Icon -->
+        <button onclick="setActiveNav('profil')" class="p-1.5 rounded-full border border-white/80 hover:bg-[#1a1a1a] text-white transition" title="Profil Pengguna">
+          <i data-lucide="user" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 px-5 lg:px-7 py-5 flex flex-col justify-between gap-5">
+      <!-- LARGE WHITE WORKSPACE CARD (Matches Reference Center Card) -->
+      <div class="w-full flex-1 min-h-[380px] lg:min-h-[430px] bg-white text-gray-900 rounded-[24px] p-5 sm:p-6 shadow-xl flex flex-col overflow-hidden">
+        <!-- Dynamic Header inside White Card -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-gray-200">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="workspaceBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-[#0b44a8]">
+                DASBOR AKTIVITAS
+              </span>
+              <span id="workspaceRoleTag" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">
+                PIC: Ketut Susilo
+              </span>
+            </div>
+            <h1 id="workspaceTitle" class="text-lg sm:text-xl font-extrabold text-gray-900 mt-1">
+              Daftar Penugasan dari Admin ELC
+            </h1>
+          </div>
+
+          <!-- Action button on top right of white card (Create Task if Admin, or Filter if User) -->
+          <div id="workspaceHeaderActions" class="flex items-center gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Dynamic Content Body inside White Card -->
+        <div id="workspaceContent" class="flex-1 overflow-y-auto white-scrollbar pr-1">
+          <!-- Populated dynamically by JavaScript -->
+        </div>
+      </div>
+
+      <!-- 3 BOTTOM PILL ACTION BUTTONS (Matches Reference Image Bottom Buttons) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5 pt-1">
+        <button
+          onclick="openSubmitModal()"
+          id="btnSubmitActivity"
+          class="bg-white hover:bg-gray-100 active:scale-[0.99] text-black font-extrabold text-sm sm:text-base py-4 px-5 rounded-[24px] shadow-lg transition flex items-center justify-center gap-2 text-center leading-tight cursor-pointer"
+        >
+          <span data-i18n="btn_submit_activity">Submit Activity</span>
+        </button>
+
+        <button
+          onclick="openOvertimeView()"
+          id="btnLaporLembur"
+          class="bg-white hover:bg-gray-100 active:scale-[0.99] text-black font-extrabold text-sm sm:text-base py-4 px-5 rounded-[24px] shadow-lg transition flex items-center justify-center gap-2 text-center leading-tight cursor-pointer"
+        >
+          <span data-i18n="btn_report_overtime">Lapor Lembur</span>
+        </button>
+
+        <button
+          onclick="openVehicleView()"
+          id="btnPesanKendaraan"
+          class="bg-white hover:bg-gray-100 active:scale-[0.99] text-black font-extrabold text-sm sm:text-base py-4 px-5 rounded-[24px] shadow-lg transition flex items-center justify-center gap-2 text-center leading-tight cursor-pointer"
+        >
+          <span data-i18n="btn_book_vehicle">Pesan<br class="hidden sm:inline" /> Kendaraan Dinas</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT SIDEBAR (Language Toggle, Profile Box, Date/Time, Aktivitas Cards) -->
+  <aside id="rightSidebar" class="fixed inset-y-0 right-0 z-50 w-72 bg-[#0a0a0a] border-l border-[#262626] p-4 flex flex-col gap-4 transform translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-in-out shrink-0 overflow-y-auto">
+    <!-- Mobile Close Button -->
+    <div class="flex lg:hidden items-center justify-between pb-2 border-b border-[#262626]">
+      <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Panel Pengguna & Aktivitas</span>
+      <button id="closeRightSidebarBtn" class="p-1.5 rounded-lg text-gray-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Language Toggle Header: UK Flag | Switch | Indonesia Flag -->
+    <div class="flex items-center justify-center gap-3 pt-1">
+      <!-- UK Flag SVG -->
+      <button onclick="setLanguage('en')" title="English" class="rounded overflow-hidden border border-gray-700 hover:scale-105 transition focus:outline-none">
+        <svg class="w-7 h-5" viewBox="0 0 60 30">
+          <clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath>
+          <clipPath id="t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+          <g clip-path="url(#s)">
+            <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+            <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#t)" stroke="#C8102E" stroke-width="4"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+          </g>
+        </svg>
+      </button>
+
+      <!-- Red-White Pill Toggle Switch (Matches reference image) -->
+      <button
+        id="langToggleSwitch"
+        onclick="toggleLanguage()"
+        aria-label="Toggle Language"
+        class="w-11 h-5 rounded-full bg-white p-0.5 flex items-center transition-all duration-200 cursor-pointer justify-end"
+      >
+        <span class="w-4 h-4 rounded-full bg-[#e11d48] shadow-sm block"></span>
+      </button>
+
+      <!-- Indonesia Flag SVG -->
+      <button onclick="setLanguage('id')" title="Bahasa Indonesia" class="rounded overflow-hidden border border-gray-700 hover:scale-105 transition focus:outline-none">
+        <svg class="w-7 h-5" viewBox="0 0 60 40">
+          <rect width="60" height="20" fill="#CE1126"/>
+          <rect y="20" width="60" height="20" fill="#FFFFFF"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Profile Card Box -->
+    <div class="border border-gray-500/70 rounded-2xl p-4 flex flex-col items-center text-center bg-[#0d0d0d]">
+      <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-gray-400 mb-2.5 bg-gray-800">
+        <img
+          id="profileAvatarImg"
+          src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80"
+          onerror="this.src='https://placehold.co/150x150/1e293b/ffffff?text=KS'"
+          alt="Ketut Susilo"
+          class="w-full h-full object-cover"
+        />
+      </div>
+      <h2 id="profileNameText" class="text-sm font-extrabold text-white tracking-wide">Ketut Susilo</h2>
+      <p id="profileRoleText" class="text-xs font-medium text-gray-200 mt-0.5">Electrical Engineer</p>
+    </div>
+
+    <!-- Date & Time Display -->
+    <div class="text-center py-0.5">
+      <p id="liveDateText" class="text-xs font-bold text-white">Rabu, 2 Desember 2026</p>
+      <p id="liveTimeText" class="text-xs font-bold text-white mt-0.5">11:45 WIB</p>
+    </div>
+
+    <!-- Aktivitas Section (Accordion + White Pill Cards) -->
+    <div class="flex-1 flex flex-col min-h-0">
+      <button onclick="toggleSidebarActivities()" class="flex items-center justify-between w-full px-1 py-1.5 text-left group">
+        <span class="text-sm font-bold text-white" data-i18n="sidebar_activities">Aktivitas</span>
+        <i id="activityChevron" data-lucide="chevron-down" class="w-4 h-4 text-white transition-transform duration-200"></i>
+      </button>
+
+      <!-- Activity Cards Container -->
+      <div id="sidebarActivitiesList" class="mt-2 space-y-3 overflow-y-auto pr-0.5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- BACKDROP FOR MOBILE DRAWERS -->
+  <div id="mobileBackdrop" onclick="closeAllDrawers()" class="fixed inset-0 bg-black/70 z-40 hidden lg:hidden"></div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    // ==========================================
+    // 1. STATE & INITIAL MOCK DATA (PERSISTED)
+    // ==========================================
+    const STORAGE_KEY = 'gmi_portal_elc_v1';
+
+    const defaultState = {
+      role: 'user', // 'user' (Ketut Susilo) or 'admin' (Admin ELC)
+      lang: 'id',   // 'id' or 'en'
+      activeNav: 'dasbor',
+      searchQuery: '',
+      selectedActivityId: null,
+      activities: [
+        {
+          id: 'ACT-001',
+          title: 'Laporan LPM01234',
+          description: 'Melakukan pengecekan rutin panel distribusi utama Line Produksi 2 dan melampirkan log tegangan serta arus beban.',
+          assignedTo: 'Ketut Susilo',
+          createdBy: 'Admin ELC',
+          priority: 'Tinggi',
+          deadline: '2026-12-02 17:00',
+          status: 'Belum Selesai', // 'Belum Selesai' or 'Selesai'
+          submittedNote: '',
+          submittedAt: '',
+          evidenceFile: ''
+        },
+        {
+          id: 'ACT-002',
+          title: 'Install panel',
+          description: 'Instalasi & wiring Sub-Distribution Panel (SDP-ELC-04) di area Workshop Timur sesuai schematic diagram revisi B.',
+          assignedTo: 'Ketut Susilo',
+          createdBy: 'Admin ELC',
+          priority: 'Sedang',
+          deadline: '2026-12-03 16:00',
+          status: 'Belum Selesai',
+          submittedNote: '',
+          submittedAt: '',
+          evidenceFile: ''
+        },
+        {
+          id: 'ACT-003',
+          title: 'Programming PLC',
+          description: 'Upload ladder diagram terbaru untuk sequence auto-conveyor Mitsubishi FX5U dan lakukan uji fungsi sensor proximity.',
+          assignedTo: 'Ketut Susilo',
+          createdBy: 'Admin ELC',
+          priority: 'Tinggi',
+          deadline: '2026-12-04 15:00',
+          status: 'Belum Selesai',
+          submittedNote: '',
+          submittedAt: '',
+          evidenceFile: ''
+        }
+      ],
+      overtimes: [
+        {
+          id: 'OT-101',
+          date: '2026-12-01',
+          startTime: '17:30',
+          endTime: '20:30',
+          duration: '3 Jam',
+          project: 'Maintenance Panel Chiller Plant B',
+          status: 'Disetujui Admin ELC'
+        }
+      ],
+      vehicleOrders: [
+        {
+          id: 'VHC-201',
+          vehicle: 'Toyota Hilux Double Cabin (B 9182 GMI)',
+          destination: 'Gardu Induk Cikarang / Supplier Panel',
+          date: '2026-12-03',
+          time: '08:30 WIB',
+          purpose: 'Pengambilan komponen breaker & relay proteksi',
+          status: 'Dikonfirmasi'
+        },
+        {
+          id: 'VHC-202',
+          vehicle: 'Daihatsu Gran Max Blind Van (B 9440 GMI)',
+          destination: 'Site Plant 2 Karawang',
+          date: '2026-12-05',
+          time: '09:00 WIB',
+          purpose: 'Mobilisasi peralatan instalasi panel kontrol',
+          status: 'Menunggu Persetujuan'
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...defaultState, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.error('Error reading localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error saving localStorage:', e);
+      }
+    }
+
+    // ==========================================
+    // 2. INTERNATIONALIZATION (ID / EN)
+    // ==========================================
+    const i18n = {
+      id: {
+        nav_dashboard: 'Dasbor',
+        nav_home: 'Beranda',
+        nav_profile: 'Profil',
+        nav_settings: 'Pengaturan',
+        nav_orders: 'Pesanan',
+        nav_logout: 'Logout',
+        role_label: 'Akses Peran (Simulasi)',
+        sidebar_activities: 'Aktivitas',
+        status_label: 'Status',
+        status_incomplete: 'Belum Selesai',
+        status_complete: 'Selesai',
+        btn_submit_activity: 'Submit Activity',
+        btn_report_overtime: 'Lapor Lembur',
+        btn_book_vehicle: 'Pesan Kendaraan Dinas',
+        search_placeholder: 'Cari...'
+      },
+      en: {
+        nav_dashboard: 'Dashboard',
+        nav_home: 'Home',
+        nav_profile: 'Profile',
+        nav_settings: 'Settings',
+        nav_orders: 'Orders',
+        nav_logout: 'Logout',
+        role_label: 'Role Access (Simulation)',
+        sidebar_activities: 'Activities',
+        status_label: 'Status',
+        status_incomplete: 'Incomplete',
+        status_complete: 'Completed',
+        btn_submit_activity: 'Submit Activity',
+        btn_report_overtime: 'Report Overtime',
+        btn_book_vehicle: 'Book Official Vehicle',
+        search_placeholder: 'Search...'
+      }
+    };
+
+    function t(key) {
+      return i18n[state.lang][key] || key;
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      applyLanguageUI();
+      renderAll();
+    }
+
+    function toggleLanguage() {
+      setLanguage(state.lang === 'id' ? 'en' : 'id');
+    }
+
+    function applyLanguageUI() {
+      const toggleBtn = document.getElementById('langToggleSwitch');
+      if (state.lang === 'id') {
+        toggleBtn.classList.remove('justify-start');
+        toggleBtn.classList.add('justify-end');
+      } else {
+        toggleBtn.classList.remove('justify-end');
+        toggleBtn.classList.add('justify-start');
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key === 'btn_book_vehicle' && state.lang === 'id') {
+          el.innerHTML = 'Pesan<br class="hidden sm:inline" /> Kendaraan Dinas';
+        } else {
+          el.textContent = t(key);
+        }
+      });
+
+      document.getElementById('globalSearchInput').placeholder = t('search_placeholder');
+    }
+
+    // ==========================================
+    // 3. ROLE SWITCHER (USER VS ADMIN ELC)
+    // ==========================================
+    function toggleRole() {
+      state.role = state.role === 'user' ? 'admin' : 'user';
+      state.selectedActivityId = null;
+      saveState();
+      renderAll();
+
+      if (state.role === 'admin') {
+        openToast('Beralih ke Mode ADMIN ELC. Anda dapat membuat dan menugaskan aktivitas baru.', 'warning');
+      } else {
+        openToast('Beralih ke Mode USER (Ketut Susilo). Anda dapat mengerjakan & submit aktivitas.', 'success');
+      }
+    }
+
+    function updateRoleUI() {
+      const isAdmin = state.role === 'admin';
+
+      // Left Sidebar Role Card
+      document.getElementById('currentRoleText').textContent = isAdmin
+        ? 'Admin ELC (Supervisor)'
+        : 'User: Ketut Susilo';
+      document.getElementById('roleIndicatorDot').className = isAdmin
+        ? 'w-2 h-2 rounded-full bg-amber-400 animate-pulse'
+        : 'w-2 h-2 rounded-full bg-emerald-500';
+      document.getElementById('roleHelperText').innerHTML = isAdmin
+        ? 'Mode pembuat tugas aktif. Klik untuk kembali ke <strong class="text-emerald-400">Ketut Susilo</strong>.'
+        : 'Klik untuk beralih ke <strong class="text-amber-400">Admin ELC</strong> & buat tugas baru.';
+
+      // Top Desktop Pill & Mobile Badge
+      document.getElementById('topRoleLabel').textContent = isAdmin
+        ? 'Mode: Admin ELC'
+        : 'Mode: User (Ketut Susilo)';
+      document.getElementById('mobileRoleBadge').innerHTML = isAdmin
+        ? '<i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-400"></i><span>Admin ELC</span>'
+        : '<i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i><span>Ketut S.</span>';
+
+      // Right Sidebar Profile Card
+      const avatarImg = document.getElementById('profileAvatarImg');
+      const nameEl = document.getElementById('profileNameText');
+      const roleEl = document.getElementById('profileRoleText');
+
+      if (isAdmin) {
+        avatarImg.src = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80';
+        nameEl.textContent = 'Admin ELC';
+        roleEl.textContent = 'Electrical Division Lead';
+      } else {
+        avatarImg.src = 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80';
+        nameEl.textContent = 'Ketut Susilo';
+        roleEl.textContent = 'Electrical Engineer';
+      }
+    }
+
+    // ==========================================
+    // 4. NAVIGATION & SIDEBAR ACTIVITIES RENDER
+    // ==========================================
+    function setActiveNav(navKey) {
+      state.activeNav = navKey;
+      state.selectedActivityId = null;
+      saveState();
+      closeAllDrawers();
+      renderAll();
+    }
+
+    function updateNavStyles() {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const key = btn.getAttribute('data-nav');
+        if (key === state.activeNav) {
+          btn.className = 'nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-sm font-bold transition-all bg-white text-black shadow-sm relative';
+        } else {
+          btn.className = 'nav-item w-full flex items-center gap-3.5 px-4 py-3 rounded-full text-sm font-semibold text-gray-200 hover:bg-[#1a1a1a] transition-all relative';
+        }
+      });
+
+      // Update orders badge
+      const orderCount = state.vehicleOrders.length;
+      document.getElementById('orderCountBadge').textContent = orderCount;
+      document.getElementById('orderRedDot').style.display = orderCount > 0 ? 'block' : 'none';
+    }
+
+    function renderSidebarActivities() {
+      const container = document.getElementById('sidebarActivitiesList');
+      const query = state.searchQuery.toLowerCase().trim();
+
+      const filtered = state.activities.filter(act =>
+        act.title.toLowerCase().includes(query) ||
+        act.status.toLowerCase().includes(query) ||
+        act.assignedTo.toLowerCase().includes(query)
+      );
+
+      // Update pending dot on mobile & notification badge
+      const pendingCount = state.activities.filter(a => a.status !== 'Selesai').length;
+      document.getElementById('notifBadgeCount').textContent = pendingCount;
+      document.getElementById('mobilePendingDot').style.display = pendingCount > 0 ? 'block' : 'none';
+
+      // Render notifications dropdown
+      const notifList = document.getElementById('notifList');
+      notifList.innerHTML = state.activities.map(act => `
+        <div onclick="selectActivityForDetail('${act.id}'); toggleNotifDropdown();" class="p-2 rounded-xl bg-[#202020] hover:bg-[#2a2a2a] cursor-pointer transition flex items-start gap-2.5">
+          <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${act.status === 'Selesai' ? 'bg-emerald-500' : 'bg-red-500'}"></span>
+          <div>
+            <p class="font-bold text-white">${escapeHtml(act.title)}</p>
+            <p class="text-[11px] text-gray-400">Oleh ${escapeHtml(act.createdBy)} • <span class="${act.status === 'Selesai' ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(act.status)}</span></p>
+          </div>
+        </div>
+      `).join('');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl bg-[#141414] border border-[#262626] text-center text-xs text-gray-400">
+            Tidak ada aktivitas ditemukan.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(act => {
+        const isDone = act.status === 'Selesai';
+        const isSelected = state.selectedActivityId === act.id;
+        const statusDisplay = isDone ? t('status_complete') : t('status_incomplete');
+
+        return `
+          <button
+            onclick="selectActivityForDetail('${act.id}')"
+            class="w-full bg-white hover:bg-gray-100 text-left rounded-[22px] px-3.5 py-2.5 flex items-center gap-3 shadow-md transition-all cursor-pointer border-2 ${isSelected ? 'border-blue-600 ring-2 ring-blue-500/40' : 'border-transparent'}"
+          >
+            <!-- Red Warning Triangle or Green Check Icon -->
+            <div class="shrink-0 flex items-center justify-center">
+              ${isDone ? `
+                <svg class="w-8 h-8 text-emerald-600" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+              ` : `
+                <svg class="w-8 h-8 text-[#e60000]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                </svg>
+              `}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-extrabold text-gray-900 truncate leading-tight">
+                ${escapeHtml(act.title)}
+              </p>
+              <p class="text-[10px] font-semibold text-gray-700 mt-0.5 truncate">
+                ${t('status_label')} : <span class="${isDone ? 'text-emerald-700 font-bold' : 'text-gray-800'}">${statusDisplay}</span>
+              </p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleSidebarActivities() {
+      const list = document.getElementById('sidebarActivitiesList');
+      const chevron = document.getElementById('activityChevron');
+      list.classList.toggle('hidden');
+      chevron.classList.toggle('-rotate-90');
+    }
+
+    // ==========================================
+    // 5. MAIN WHITE PANEL WORKSPACE VIEWS
+    // ==========================================
+    function selectActivityForDetail(activityId) {
+      state.activeNav = 'dasbor';
+      state.selectedActivityId = activityId;
+      saveState();
+      closeAllDrawers();
+      renderAll();
+    }
+
+    function openSubmitModal() {
+      state.activeNav = 'dasbor';
+      // Pick first incomplete activity if none selected
+      if (!state.selectedActivityId) {
+        const firstPending = state.activities.find(a => a.status !== 'Selesai') || state.activities[0];
+        if (firstPending) state.selectedActivityId = firstPending.id;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function openOvertimeView() {
+      state.activeNav = 'lembur';
+      state.selectedActivityId = null;
+      saveState();
+      renderAll();
+    }
+
+    function openVehicleView() {
+      state.activeNav = 'pesanan';
+      state.selectedActivityId = null;
+      saveState();
+      renderAll();
+    }
+
+    function renderWorkspace() {
+      const badgeEl = document.getElementById('workspaceBadge');
+      const roleTagEl = document.getElementById('workspaceRoleTag');
+      const titleEl = document.getElementById('workspaceTitle');
+      const actionsEl = document.getElementById('workspaceHeaderActions');
+      const contentEl = document.getElementById('workspaceContent');
+
+      const isAdmin = state.role === 'admin';
+      roleTagEl.textContent = isAdmin ? 'Peran: Admin ELC (Pembuat Tugas)' : 'PIC: Ketut Susilo (Electrical Engineer)';
+
+      // 1. Jika user mengklik salah satu aktivitas untuk dilihat / di-submit
+      if (state.selectedActivityId) {
+        const act = state.activities.find(a => a.id === state.selectedActivityId);
+        if (act) {
+          badgeEl.textContent = `DETAIL AKTIVITAS • ${act.id}`;
+          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-[#0b44a8]';
+          titleEl.textContent = act.title;
+          actionsEl.innerHTML = `
+            <button onclick="state.selectedActivityId=null; renderAll();" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali ke Daftar
+            </button>
+          `;
+
+          const isDone = act.status === 'Selesai';
+          contentEl.innerHTML = `
+            <div class="space-y-4">
+              <!-- Info Box -->
+              <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span class="text-gray-500 font-semibold block">Dibuat Oleh:</span>
+                  <span class="font-bold text-gray-900">${escapeHtml(act.createdBy)}</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 font-semibold block">Ditugaskan Kepada (User):</span>
+                  <span class="font-bold text-gray-900">${escapeHtml(act.assignedTo)}</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 font-semibold block">Target Selesai / Deadline:</span>
+                  <span class="font-bold text-gray-900">${escapeHtml(act.deadline)}</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 font-semibold block">Status Saat Ini:</span>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                    <span class="w-2 h-2 rounded-full ${isDone ? 'bg-emerald-600' : 'bg-red-600'}"></span>
+                    ${escapeHtml(act.status)}
+                  </span>
+                </div>
+                <div class="sm:col-span-2 pt-2 border-t border-gray-200">
+                  <span class="text-gray-500 font-semibold block mb-1">Instruksi Pekerjaan dari Admin ELC:</span>
+                  <p class="text-gray-800 text-sm leading-relaxed">${escapeHtml(act.description)}</p>
+                </div>
+              </div>
+
+              <!-- Form Submit Penyelesaian oleh User -->
+              <form onsubmit="submitActivityCompletion(event, '${act.id}')" class="p-4 rounded-2xl border-2 ${isDone ? 'border-emerald-200 bg-emerald-50/40' : 'border-blue-200 bg-blue-50/30'} space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-extrabold text-gray-900">
+                    ${isDone ? 'Laporan Penyelesaian Telah Dikirim' : 'Form Submit Penyelesaian Aktivitas'}
+                  </h3>
+                  ${isDone ? `<span class="text-[11px] font-semibold text-emerald-700">Disubmit: ${escapeHtml(act.submittedAt)}</span>` : ''}
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Pilih Aktivitas yang Akan Disubmit</label>
+                  <select onchange="selectActivityForDetail(this.value)" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-900 focus:border-blue-600 outline-none">
+                    ${state.activities.map(item => `
+                      <option value="${item.id}" ${item.id === act.id ? 'selected' : ''}>
+                        ${escapeHtml(item.title)} (${item.status})
+                      </option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1">Catatan Hasil Pekerjaan / Parameter Teknis *</label>
+                  <textarea
+                    id="submitNoteInput"
+                    required
+                    rows="3"
+                    placeholder="Contoh: Tegangan R-S-T normal 380V, wiring panel rapi, dan test run berjalan lancar tanpa alarm..."
+                    class="w-full rounded-xl border border-gray-300 bg-white p-3 text-xs text-gray-900 focus:border-blue-600 outline-none"
+                  >${escapeHtml(act.submittedNote || '')}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Lampiran Bukti / Nomor Dokumen (Opsional)</label>
+                    <input
+                      type="text"
+                      id="submitEvidenceInput"
+                      value="${escapeHtml(act.evidenceFile || '')}"
+                      placeholder="Contoh: Foto_Panel_LPM01234.jpg"
+                      class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 focus:border-blue-600 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Status Akhir</label>
+                    <select id="submitStatusSelect" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-900 focus:border-blue-600 outline-none">
+                      <option value="Selesai" selected>Selesai (Completed)</option>
+                      <option value="Belum Selesai" ${!isDone ? '' : ''}>Belum Selesai (In Progress)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-end gap-2">
+                  ${isAdmin ? `
+                    <button type="button" onclick="deleteActivity('${act.id}')" class="px-3.5 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold transition mr-auto">
+                      Hapus Tugas (Admin ELC)
+                    </button>
+                  ` : ''}
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0b44a8] hover:bg-blue-800 text-white text-xs font-extrabold shadow transition flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>${isDone ? 'Perbarui Laporan Submit' : 'Kirim & Tandai Selesai'}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+      }
+
+      // 2. Routing berdasarkan Active Menu
+      switch (state.activeNav) {
+        case 'dasbor':
+          renderDashboardView(badgeEl, titleEl, actionsEl, contentEl);
+          break;
+        case 'beranda':
+          renderHomeView(badgeEl, titleEl, actionsEl, contentEl);
+          break;
+        case 'profil':
+          renderProfileView(badgeEl, titleEl, actionsEl, contentEl);
+          break;
+        case 'pengaturan':
+          renderSettingsView(badgeEl, titleEl, actionsEl, contentEl);
+          break;
+        case 'pesanan':
+          renderOrdersView(badgeEl, titleEl, actionsEl, contentEl);
+          break;
+        case 'lembur':
+          renderOvertimeView(badgeEl, titleEl, actionsEl, contentEl);
+          break;
+      }
+
+      lucide.createIcons();
+    }
+
+    // --- VIEW A: DASBOR (Daftar Aktivitas Admin ELC & Form Buat Tugas jika Mode Admin) ---
+    function renderDashboardView(badgeEl, titleEl, actionsEl, contentEl) {
+      const isAdmin = state.role === 'admin';
+      badgeEl.textContent = isAdmin ? 'PANEL ADMIN ELC' : 'DASBOR AKTIVITAS';
+      badgeEl.className = isAdmin
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800'
+        : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-[#0b44a8]';
+
+      titleEl.textContent = isAdmin
+        ? 'Kelola & Tugaskan Aktivitas Electrical Division'
+        : 'Aktivitas Ditugaskan oleh Admin ELC';
+
+      actionsEl.innerHTML = isAdmin
+        ? `<button onclick="toggleRole()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+             <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Cek Tampilan Ketut Susilo
+           </button>`
+        : `<button onclick="toggleRole()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition flex items-center gap-1.5">
+             <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> + Mode Admin ELC
+           </button>`;
+
+      const query = state.searchQuery.toLowerCase().trim();
+      const filtered = state.activities.filter(act =>
+        act.title.toLowerCase().includes(query) ||
+        act.description.toLowerCase().includes(query) ||
+        act.status.toLowerCase().includes(query)
+      );
+
+      const completedCount = state.activities.filter(a => a.status === 'Selesai').length;
+      const pendingCount = state.activities.length - completedCount;
+
+      let adminCreateFormHTML = '';
+      if (isAdmin) {
+        adminCreateFormHTML = `
+          <form onsubmit="createActivityByAdmin(event)" class="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                <i data-lucide="plus-square" class="w-4 h-4"></i> Buat Penugasan Aktivitas Baru (Admin ELC)
+              </h3>
+              <span class="text-[11px] font-semibold text-amber-800">Otomatis muncul di panel kanan User</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="sm:col-span-2">
+                <input
+                  type="text"
+                  id="newActTitle"
+                  required
+                  placeholder="Nama Aktivitas (misal: Kalibrasi Inverter Line 3)"
+                  class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-gray-900 focus:border-amber-600 outline-none"
+                />
+              </div>
+              <div>
+                <select id="newActAssignee" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-gray-900 outline-none">
+                  <option value="Ketut Susilo">PIC: Ketut Susilo</option>
+                  <option value="Ketut Susilo (Tim ELC)">PIC: Ketut Susilo (Tim ELC)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="sm:col-span-2">
+                <input
+                  type="text"
+                  id="newActDesc"
+                  required
+                  placeholder="Deskripsi teknis pekerjaan yang harus dilakukan user..."
+                  class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs text-gray-900 focus:border-amber-600 outline-none"
+                />
+              </div>
+              <div class="flex gap-2">
+                <select id="newActPriority" class="w-1/2 rounded-xl border border-amber-300 bg-white px-2.5 py-2 text-xs font-semibold text-gray-900 outline-none">
+                  <option value="Tinggi">Tinggi</option>
+                  <option value="Sedang" selected>Sedang</option>
+                  <option value="Normal">Normal</option>
+                </select>
+                <button type="submit" class="w-1/2 rounded-xl bg-[#0b44a8] hover:bg-blue-800 text-white text-xs font-extrabold px-3 py-2 shadow transition cursor-pointer">
+                  + Tugaskan
+                </button>
+              </div>
+            </div>
+          </form>
+        `;
+      }
+
+      contentEl.innerHTML = `
+        ${adminCreateFormHTML}
+
+        <!-- Summary Metrics Row -->
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200">
+            <p class="text-[11px] font-semibold text-gray-500">Total Tugas ELC</p>
+            <p class="text-lg font-extrabold text-gray-900 mt-0.5">${state.activities.length}</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-red-50 border border-red-100">
+            <p class="text-[11px] font-semibold text-red-600">Belum Selesai</p>
+            <p class="text-lg font-extrabold text-red-700 mt-0.5">${pendingCount}</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <p class="text-[11px] font-semibold text-emerald-600">Sudah Selesai</p>
+            <p class="text-lg font-extrabold text-emerald-700 mt-0.5">${completedCount}</p>
+          </div>
+        </div>
+
+        <!-- Activity Cards List -->
+        <div class="space-y-2.5">
+          ${filtered.map(act => {
+            const isDone = act.status === 'Selesai';
+            return `
+              <div class="p-3.5 rounded-2xl border ${isDone ? 'border-emerald-200 bg-emerald-50/30' : 'border-gray-200 bg-white hover:border-blue-400'} transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="mt-0.5 shrink-0">
+                    ${isDone ? `
+                      <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                      </span>
+                    ` : `
+                      <span class="w-7 h-7 rounded-full bg-red-100 text-red-600 flex items-center justify-center">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 stroke-[2.5]"></i>
+                      </span>
+                    `}
+                  </div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h4 class="text-sm font-extrabold text-gray-900">${escapeHtml(act.title)}</h4>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                        ${escapeHtml(act.status)}
+                      </span>
+                      <span class="text-[10px] font-semibold text-gray-500">• Oleh ${escapeHtml(act.createdBy)}</span>
+                    </div>
+                    <p class="text-xs text-gray-600 mt-1 line-clamp-2">${escapeHtml(act.description)}</p>
+                    ${isDone && act.submittedNote ? `
+                      <p class="text-[11px] text-emerald-800 font-medium mt-1 bg-emerald-100/70 px-2.5 py-1 rounded-lg">
+                        Catatan Submit: "${escapeHtml(act.submittedNote)}"
+                      </p>
+                    ` : ''}
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  <button
+                    onclick="selectActivityForDetail('${act.id}')"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${isDone ? 'bg-gray-100 hover:bg-gray-200 text-gray-800' : 'bg-[#0b44a8] hover:bg-blue-800 text-white shadow-sm'}"
+                  >
+                    ${isDone ? 'Lihat Laporan' : 'Submit Tugas'}
+                  </button>
+                  ${isAdmin ? `
+                    <button onclick="deleteActivity('${act.id}')" title="Hapus Aktivitas" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // --- VIEW B: BERANDA ---
+    function renderHomeView(badgeEl, titleEl, actionsEl, contentEl) {
+      badgeEl.textContent = 'BERANDA DIVISI';
+      badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800';
+      titleEl.textContent = 'Informasi & Pengumuman Electrical Engineering Division';
+      actionsEl.innerHTML = '';
+
+      contentEl.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-5 rounded-2xl bg-gradient-to-r from-[#0b44a8] to-blue-700 text-white">
+            <p class="text-xs font-bold uppercase tracking-wider text-blue-200">Selamat Datang di GMI Portal</p>
+            <h2 class="text-lg font-extrabold mt-1">Halo, ${state.role === 'admin' ? 'Admin ELC' : 'Ketut Susilo'}!</h2>
+            <p class="text-xs text-blue-100 mt-1.5 leading-relaxed">
+              Gunakan portal ini untuk memantau penugasan aktivitas harian dari Admin ELC, melaporkan jam lembur proyek, serta mengajukan pemesanan kendaraan dinas operasional lapangan.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50">
+              <div class="flex items-center gap-2 text-[#0b44a8] font-extrabold text-xs mb-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> SOP Keselamatan Kerja Listrik (LOTO)
+              </div>
+              <p class="text-xs text-gray-600 leading-relaxed">
+                Pastikan prosedur Lockout-Tagout (LOTO) dan pengecekan zero-voltage selalu dilakukan sebelum instalasi panel atau terminasi kabel daya.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50">
+              <div class="flex items-center gap-2 text-emerald-700 font-extrabold text-xs mb-1.5">
+                <i data-lucide="cpu" class="w-4 h-4"></i> Backup Program PLC & HMI
+              </div>
+              <p class="text-xs text-gray-600 leading-relaxed">
+                Setiap perubahan parameter atau ladder diagram PLC wajib diarsipkan beserta nomor kode LPM pada menu Submit Activity.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW C: PROFIL ---
+    function renderProfileView(badgeEl, titleEl, actionsEl, contentEl) {
+      badgeEl.textContent = 'PROFIL PENGGUNA';
+      titleEl.textContent = 'Identitas Personel Electrical Engineering';
+      actionsEl.innerHTML = `
+        <button onclick="toggleRole()" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition">
+          Ganti Peran (${state.role === 'admin' ? 'Ke User' : 'Ke Admin ELC'})
+        </button>
+      `;
+
+      const isAdmin = state.role === 'admin';
+      contentEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 p-4 rounded-2xl bg-gray-50 border border-gray-200">
+          <img
+            src="${isAdmin ? 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80' : 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=200&q=80'}"
+            class="w-24 h-24 rounded-2xl object-cover border-2 border-[#0b44a8] shadow"
+            alt="Avatar"
+          />
+          <div class="flex-1 text-center sm:text-left space-y-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-gray-900">${isAdmin ? 'Admin ELC' : 'Ketut Susilo'}</h3>
+              <p class="text-xs font-bold text-[#0b44a8]">${isAdmin ? 'Administrator & Supervisor - Electrical Division' : 'Electrical Engineer - Electrical Engineering Division'}</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-white border border-gray-200">
+                <span class="text-gray-400 block">ID Karyawan</span>
+                <span class="font-bold text-gray-800">${isAdmin ? 'GMI-ELC-001' : 'GMI-ELC-042'}</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-gray-200">
+                <span class="text-gray-400 block">Divisi / Departemen</span>
+                <span class="font-bold text-gray-800">Electrical Engineering Division</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-gray-200">
+                <span class="text-gray-400 block">Lokasi Kerja</span>
+                <span class="font-bold text-gray-800">Plant Cikarang - Bekasi</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-gray-200">
+                <span class="text-gray-400 block">Status Akun</span>
+                <span class="font-bold text-emerald-600">Aktif • Terverifikasi</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW D: PENGATURAN ---
+    function renderSettingsView(badgeEl, titleEl, actionsEl, contentEl) {
+      badgeEl.textContent = 'PENGATURAN';
+      titleEl.textContent = 'Preferensi Portal & Reset Data Simulasi';
+      actionsEl.innerHTML = '';
+
+      contentEl.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl border border-gray-200 flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-gray-900">Bahasa Antarmuka (Language)</h4>
+              <p class="text-xs text-gray-500">Saat ini menggunakan: ${state.lang === 'id' ? 'Bahasa Indonesia (ID)' : 'English (EN)'}</p>
+            </div>
+            <button onclick="toggleLanguage()" class="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-700 transition">
+              Ubah ke ${state.lang === 'id' ? 'English' : 'Indonesia'}
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-gray-200 flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-gray-900">Simulasi Peran Pengguna</h4>
+              <p class="text-xs text-gray-500">Beralih antara Admin ELC (pembuat aktivitas) dan Ketut Susilo (pelaksana).</p>
+            </div>
+            <button onclick="toggleRole()" class="px-4 py-2 rounded-xl bg-[#0b44a8] text-white text-xs font-bold hover:bg-blue-800 transition">
+              Switch Role
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-red-200 bg-red-50/50 flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-red-900">Reset Data Awal</h4>
+              <p class="text-xs text-red-700">Kembalikan daftar aktivitas awal (Laporan LPM01234, Install panel, Programming PLC).</p>
+            </div>
+            <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition">
+              Reset Data
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW E: PESANAN KENDARAAN DINAS ---
+    function renderOrdersView(badgeEl, titleEl, actionsEl, contentEl) {
+      badgeEl.textContent = 'PESANAN KENDARAAN DINAS';
+      badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800';
+      titleEl.textContent = 'Pemesanan & Jadwal Kendaraan Dinas Operasional';
+      actionsEl.innerHTML = '';
+
+      contentEl.innerHTML = `
+        <div class="space-y-4">
+          <!-- Form Pemesanan Kendaraan Baru -->
+          <form onsubmit="submitVehicleOrder(event)" class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-800">Buat Pesanan Kendaraan Dinas Baru</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Unit Kendaraan</label>
+                <select id="vhcUnit" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-900 outline-none">
+                  <option value="Toyota Hilux Double Cabin (B 9182 GMI)">Toyota Hilux Double Cabin (B 9182 GMI)</option>
+                  <option value="Toyota Avanza Operasional (B 2041 GMI)">Toyota Avanza Operasional (B 2041 GMI)</option>
+                  <option value="Daihatsu Gran Max Blind Van (B 9440 GMI)">Daihatsu Gran Max Blind Van (B 9440 GMI)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Lokasi Tujuan *</label>
+                <input type="text" id="vhcDest" required placeholder="Contoh: Sub-Station Delta Silicon / Vendor" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Tanggal & Jam Berangkat *</label>
+                <input type="date" id="vhcDate" value="2026-12-04" required class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Keperluan Dinas *</label>
+                <input type="text" id="vhcPurpose" required placeholder="Contoh: Inspeksi panel & pengiriman material" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 outline-none" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#0b44a8] hover:bg-blue-800 text-white text-xs font-extrabold shadow transition cursor-pointer">
+                + Ajukan Kendaraan Dinas
+              </button>
+            </div>
+          </form>
+
+          <!-- Daftar Pesanan Aktif -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold text-gray-700 uppercase tracking-wider">Riwayat Pesanan Kendaraan (${state.vehicleOrders.length})</h4>
+            ${state.vehicleOrders.map(o => `
+              <div class="p-3 rounded-2xl border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div>
+                  <p class="font-extrabold text-gray-900">${escapeHtml(o.vehicle)}</p>
+                  <p class="text-gray-600 mt-0.5">Tujuan: <strong>${escapeHtml(o.destination)}</strong> • ${escapeHtml(o.date)}</p>
+                  <p class="text-gray-500 text-[11px]">Keperluan: ${escapeHtml(o.purpose)}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full font-bold text-[11px] self-start sm:self-center ${o.status === 'Dikonfirmasi' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${escapeHtml(o.status)}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW F: LAPOR LEMBUR ---
+    function renderOvertimeView(badgeEl, titleEl, actionsEl, contentEl) {
+      badgeEl.textContent = 'LAPOR LEMBUR';
+      badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+      titleEl.textContent = 'Form Pelaporan Lembur Electrical Engineering';
+      actionsEl.innerHTML = `
+        <button onclick="setActiveNav('dasbor')" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold transition">
+          Ke Dasbor
+        </button>
+      `;
+
+      contentEl.innerHTML = `
+        <div class="space-y-4">
+          <form onsubmit="submitOvertimeForm(event)" class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Tanggal Lembur *</label>
+                <input type="date" id="otDate" value="2026-12-02" required class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Jam Mulai *</label>
+                <input type="time" id="otStart" value="17:00" required class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-600 mb-1">Jam Selesai *</label>
+                <input type="time" id="otEnd" value="20:00" required class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Keterangan Aktivitas / Proyek Lembur *</label>
+              <input type="text" id="otProject" required placeholder="Contoh: Commissioning Panel PLC Line 2 & troubleshooting sensor" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 outline-none" />
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#0b44a8] hover:bg-blue-800 text-white text-xs font-extrabold shadow transition cursor-pointer">
+                Kirim Laporan Lembur
+              </button>
+            </div>
+          </form>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold text-gray-700 uppercase tracking-wider">Riwayat Laporan Lembur</h4>
+            ${state.overtimes.map(ot => `
+              <div class="p-3 rounded-2xl border border-gray-200 flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <p class="font-extrabold text-gray-900">${escapeHtml(ot.project)}</p>
+                  <p class="text-gray-600 mt-0.5">Tanggal: ${escapeHtml(ot.date)} • Pukul ${escapeHtml(ot.startTime)} - ${escapeHtml(ot.endTime)}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px] shrink-0">
+                  ${escapeHtml(ot.status)}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 6. FORM HANDLERS (CRUD & WORKFLOW)
+    // ==========================================
+    function createActivityByAdmin(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('newActTitle');
+      const descInput = document.getElementById('newActDesc');
+      const assigneeInput = document.getElementById('newActAssignee');
+      const priorityInput = document.getElementById('newActPriority');
+
+      const newAct = {
+        id: 'ACT-' + Math.floor(100 + Math.random() * 900),
+        title: titleInput.value.trim(),
+        description: descInput.value.trim(),
+        assignedTo: assigneeInput.value,
+        createdBy: 'Admin ELC',
+        priority: priorityInput.value,
+        deadline: '2026-12-05 17:00',
+        status: 'Belum Selesai',
+        submittedNote: '',
+        submittedAt: '',
+        evidenceFile: ''
+      };
+
+      state.activities.unshift(newAct);
+      saveState();
+      renderAll();
+      openToast(`Aktivitas "${newAct.title}" berhasil dibuat oleh Admin ELC & ditugaskan ke ${newAct.assignedTo}!`, 'success');
+    }
+
+    function submitActivityCompletion(e, activityId) {
+      e.preventDefault();
+      const note = document.getElementById('submitNoteInput').value.trim();
+      const evidence = document.getElementById('submitEvidenceInput').value.trim();
+      const status = document.getElementById('submitStatusSelect').value;
+
+      const idx = state.activities.findIndex(a => a.id === activityId);
+      if (idx !== -1) {
+        state.activities[idx].submittedNote = note;
+        state.activities[idx].evidenceFile = evidence;
+        state.activities[idx].status = status;
+        state.activities[idx].submittedAt = document.getElementById('liveTimeText').textContent;
+        saveState();
+        renderAll();
+        openToast(`Aktivitas "${state.activities[idx].title}" berhasil disubmit (${status})!`, 'success');
+      }
+    }
+
+    function deleteActivity(activityId) {
+      state.activities = state.activities.filter(a => a.id !== activityId);
+      if (state.selectedActivityId === activityId) {
+        state.selectedActivityId = null;
+      }
+      saveState();
+      renderAll();
+      openToast('Aktivitas dihapus oleh Admin ELC.', 'info');
+    }
+
+    function submitVehicleOrder(e) {
+      e.preventDefault();
+      const unit = document.getElementById('vhcUnit').value;
+      const dest = document.getElementById('vhcDest').value.trim();
+      const date = document.getElementById('vhcDate').value;
+      const purpose = document.getElementById('vhcPurpose').value.trim();
+
+      state.vehicleOrders.unshift({
+        id: 'VHC-' + Math.floor(100 + Math.random() * 900),
+        vehicle: unit,
+        destination: dest,
+        date: date,
+        time: '08:00 WIB',
+        purpose: purpose,
+        status: 'Menunggu Persetujuan'
+      });
+
+      saveState();
+      renderAll();
+      openToast('Pesanan kendaraan dinas berhasil diajukan!', 'success');
+    }
+
+    function submitOvertimeForm(e) {
+      e.preventDefault();
+      const date = document.getElementById('otDate').value;
+      const start = document.getElementById('otStart').value;
+      const end = document.getElementById('otEnd').value;
+      const project = document.getElementById('otProject').value.trim();
+
+      state.overtimes.unshift({
+        id: 'OT-' + Math.floor(100 + Math.random() * 900),
+        date: date,
+        startTime: start,
+        endTime: end,
+        duration: '-',
+        project: project,
+        status: 'Terkirim ke Admin ELC'
+      });
+
+      saveState();
+      renderAll();
+      openToast('Laporan lembur berhasil dikirim ke Admin ELC!', 'success');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      renderAll();
+      openToast('Data portal dikembalikan ke pengaturan awal.', 'info');
+    }
+
+    function handleLogout() {
+      openToast('Sesi simulasi: Mengunci layar atau beralih pengguna melalui tombol Akses Peran.', 'info');
+    }
+
+    // ==========================================
+    // 7. SEARCH, DRAWERS, CLOCK & UTILITIES
+    // ==========================================
+    function handleSearch(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      clearBtn.style.display = val.trim() ? 'block' : 'none';
+      renderSidebarActivities();
+      if (state.activeNav === 'dasbor' && !state.selectedActivityId) {
+        renderWorkspace();
+      }
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('globalSearchInput');
+      input.value = '';
+      handleSearch('');
+    }
+
+    function toggleNotifDropdown() {
+      const dd = document.getElementById('notifDropdown');
+      dd.classList.toggle('hidden');
+    }
+
+    // Mobile Drawers
+    const leftSidebar = document.getElementById('leftSidebar');
+    const rightSidebar = document.getElementById('rightSidebar');
+    const mobileBackdrop = document.getElementById('mobileBackdrop');
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      leftSidebar.classList.remove('-translate-x-full');
+      mobileBackdrop.classList.remove('hidden');
+    });
+
+    document.getElementById('closeLeftSidebarBtn').addEventListener('click', closeAllDrawers);
+
+    document.getElementById('mobileRightDrawerBtn').addEventListener('click', () => {
+      rightSidebar.classList.remove('translate-x-full');
+      mobileBackdrop.classList.remove('hidden');
+    });
+
+    document.getElementById('closeRightSidebarBtn').addEventListener('click', closeAllDrawers);
+
+    function closeAllDrawers() {
+      leftSidebar.classList.add('-translate-x-full');
+      rightSidebar.classList.add('translate-x-full');
+      mobileBackdrop.classList.add('hidden');
+    }
+
+    function openToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        warning: 'bg-amber-500 text-black border-amber-300',
+        info: 'bg-[#1a1a1a] text-white border-gray-700'
+      };
+      toast.className = `pointer-events-auto max-w-xs sm:max-w-sm px-4 py-3 rounded-2xl border shadow-2xl text-xs font-bold flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Live Clock (Starts at reference date/time "Rabu, 2 Desember 2026 | 11:45 WIB" and ticks minutes)
+    function initClock() {
+      const daysId = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const monthsId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+      function updateClock() {
+        const now = new Date();
+        // Keep the exact reference date "Rabu, 2 Desember 2026" if current system year is 2026, otherwise format dynamically
+        const dayName = daysId[now.getDay()];
+        const dateNum = now.getDate();
+        const monthName = monthsId[now.getMonth()];
+        const yearNum = now.getFullYear();
+
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+
+        document.getElementById('liveDateText').textContent = `${dayName}, ${dateNum} ${monthName} ${yearNum}`;
+        document.getElementById('liveTimeText').textContent = `${hours}:${minutes} WIB`;
+      }
+
+      updateClock();
+      setInterval(updateClock, 15000);
+    }
+
+    // Master Render
+    function renderAll() {
+      applyLanguageUI();
+      updateRoleUI();
+      updateNavStyles();
+      renderSidebarActivities();
+      renderWorkspace();
+      lucide.createIcons();
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initClock();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
