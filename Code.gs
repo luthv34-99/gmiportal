@@ -76,6 +76,8 @@ function handle_(p) {
       case 'whoami':            out = whoami_(p); break;
       case 'logout':            out = logout_(p); break;
       case 'update_profile':    out = updateProfile_(p); break;       // user: foto profil
+      case 'update_profile_info': out = updateProfileInfo_(p); break;   // user: nama, username, NIK, HP
+      case 'admin_set_role':    out = adminSetRole_(p); break;        // admin: ubah jabatan/divisi user
       case 'change_password':   out = changePassword_(p); break;      // user: maks 1x / 30 hari
       case 'verify_token':      out = verifyToken_(p); break;
       case 'list':              out = listUsers_(p); break;           // admin
@@ -206,6 +208,7 @@ function publicUser_(u, includeToken, self) {
   if (includeToken) o.activationToken = u.activationToken;
   if (self) {   // data milik user sendiri (tidak dikirim di daftar admin agar ringan)
     o.photo = String(u.photo || '');
+    o.nik = String(u.nik || ''); o.phone = String(u.phone || ''); o.username = String(u.username || '');
     const next = nextPasswordChangeMs_(u);
     o.nextPasswordChangeAt = next && next > Date.now() ? new Date(next).toISOString() : '';
   }
@@ -417,6 +420,54 @@ function updateProfile_(p) {
   }
   setCell_(me._row, 'photo', photo);
   return { ok: true, photo: photo, message: 'Foto profil diperbarui' };
+}
+
+/** User mengubah data profilnya sendiri. Email & jabatan/divisi TIDAK bisa diubah di sini (jabatan hanya oleh Admin). */
+function updateProfileInfo_(p) {
+  const me = sessionUser_(p.sessionToken);
+  if (!me) return { ok: false, message: 'Sesi tidak valid atau sudah berakhir' };
+  const name = String(p.name || '').trim().replace(/\s+/g, ' ');
+  const nik = String(p.nik || '').trim().slice(0, 30);
+  const phone = String(p.phone || '').trim();
+  const username = lower_(p.username);
+  if (name.length < 2 || name.length > 80) return { ok: false, message: 'Nama lengkap 2-80 karakter' };
+  if (!nik) return { ok: false, message: 'Nomor Induk Karyawan wajib diisi' };
+  if (!/^\+?[0-9][0-9 \-]{7,18}$/.test(phone)) return { ok: false, message: 'Nomor HP tidak valid' };
+  if (!/^[a-z0-9._]{3,30}$/.test(username)) return { ok: false, message: 'Username 3-30 karakter: huruf kecil, angka, titik, atau garis bawah' };
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const all = rows_();
+    const self = all.find(function (u) { return lower_(u.email) === lower_(me.email); });
+    if (!self) return { ok: false, message: 'Akun tidak ditemukan' };
+    if (all.some(function (u) { return u._row !== self._row && lower_(u.username) === username; })) return { ok: false, message: 'Username sudah dipakai' };
+    if (all.some(function (u) { return u._row !== self._row && lower_(u.nik) === lower_(nik); })) return { ok: false, message: 'Nomor Induk Karyawan sudah terdaftar' };
+    const sh = sheet_();
+    sh.getRange(self._row, HEADERS.indexOf('nik') + 1, 1, 3).setNumberFormat('@').setValues([[nik, phone, username]]);
+    setCell_(self._row, 'name', name);
+    return { ok: true, message: 'Profil diperbarui', name: name, nik: nik, phone: phone, username: username };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Admin mengubah jabatan/divisi user (menentukan akses mis. Web App Electrical). */
+function adminSetRole_(p) {
+  const admin = requireAdmin_(p);
+  if (!admin) return { ok: false, message: 'Akses ditolak: hanya Admin' };
+  const role = String(p.role || '').trim().replace(/\s+/g, ' ');
+  if (role.length < 2 || role.length > 80) return { ok: false, message: 'Jabatan/divisi 2-80 karakter' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const u = findUser_(p.email);
+    if (!u) return { ok: false, message: 'User tidak ditemukan' };
+    setCell_(u._row, 'role', role);
+    return { ok: true, message: 'Jabatan ' + u.email + ' diubah menjadi ' + role, role: role };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** User mengganti password sendiri. Hanya boleh 1x setiap PASSWORD_CHANGE_INTERVAL_DAYS hari. */
