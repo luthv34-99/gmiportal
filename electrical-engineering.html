@@ -1315,7 +1315,7 @@
       try {
         const res = await elcApi({ action: 'elc_me' });
         if (res && res.ok) {
-          ME = res.me; ME.team = res.team || []; ME.work = res.work || {}; ME.roles = res.roles || ['Admin', 'Leader', 'Manager', 'Staff', 'Intern']; ME.elcRole = ME.elcRole || (ME.isElcAdmin ? 'Admin' : 'Staff');
+          ME = res.me; HOME = res.home || null; homeSig = JSON.stringify(HOME); homeLoadedAt = Date.now(); ME.team = res.team || []; ME.work = res.work || {}; ME.roles = res.roles || ['Admin', 'Leader', 'Manager', 'Staff', 'Intern']; ME.elcRole = ME.elcRole || (ME.isElcAdmin ? 'Admin' : 'Staff');
           state.role = ME.isElcAdmin ? 'admin' : 'user'; state.selectedActivityId = null;
           document.body.classList.remove('elc-locked'); document.getElementById('elcGate').remove();
           await elcImportLegacy();
@@ -2199,43 +2199,176 @@
       `;
     }
 
-    // --- VIEW B: BERANDA ---
-    function renderHomeView(badgeEl, titleEl, actionsEl, contentEl) {
-      badgeEl.textContent = 'BERANDA DIVISI';
-      badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800';
-      titleEl.textContent = 'Informasi & Pengumuman Electrical Engineering Division';
-      actionsEl.innerHTML = '';
+    // --- VIEW B: BERANDA (konten dapat diedit Admin ELC) ---
+    const HOME_ICONS = [['megaphone', 'Pengumuman'], ['info', 'Info'], ['shield-check', 'Keselamatan'], ['cpu', 'PLC / Program'], ['alert-triangle', 'Peringatan'], ['wrench', 'Maintenance'],
+      ['calendar-days', 'Jadwal'], ['book-open', 'Panduan'], ['zap', 'Kelistrikan'], ['users', 'Tim'], ['clipboard-list', 'Prosedur'], ['bell', 'Pengingat'], ['file-text', 'Dokumen'], ['star', 'Penting']];
+    const HOME_COLORS = { blue: ['Biru', 'text-[#0b44a8]'], green: ['Hijau', 'text-emerald-700'], amber: ['Kuning', 'text-amber-700'], red: ['Merah', 'text-red-700'], purple: ['Ungu', 'text-purple-700'], slate: ['Abu-abu', 'text-slate-700'] };
+    const DEFAULT_HOME = {
+      hero: { label: 'Selamat Datang di GMI Portal', title: 'Halo, {nama}!',
+        text: 'Gunakan portal ini untuk memantau penugasan aktivitas harian dari Admin ELC, melaporkan jam lembur proyek, serta mengajukan pemesanan kendaraan dinas operasional lapangan.' },
+      cards: [
+        { icon: 'shield-check', color: 'blue', title: 'SOP Keselamatan Kerja Listrik (LOTO)', text: 'Pastikan prosedur Lockout-Tagout (LOTO) dan pengecekan zero-voltage selalu dilakukan sebelum instalasi panel atau terminasi kabel daya.' },
+        { icon: 'cpu', color: 'green', title: 'Backup Program PLC & HMI', text: 'Setiap perubahan parameter atau ladder diagram PLC wajib diarsipkan beserta nomor kode LPM pada menu Submit Activity.' }
+      ],
+      announcements: []
+    };
+    let HOME = null, homeSig = 'null', homeLoadedAt = 0, homeEditing = false, homeDraft = null, homeSaving = false;
+    const homeData = () => HOME || DEFAULT_HOME;
+    const todayWib = () => wibNow().date;
+    function fmtDateId(ymd) { const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? parseInt(m[3], 10) + ' ' + MONTHS_SHORT[parseInt(m[2], 10) - 1] + ' ' + m[1] : ''; }
 
+    async function elcLoadHome(force) {   // ambil konten Beranda terbaru (maks. sekali per 30 detik) dan render ulang bila berubah
+      if (homeEditing || (!force && Date.now() - homeLoadedAt < 30000)) return;
+      homeLoadedAt = Date.now();
+      try {
+        const res = await elcApi({ action: 'elc_home_get' });
+        if (!res || !res.ok) return;
+        const sig = JSON.stringify(res.home || null);
+        if (sig === homeSig) return;
+        homeSig = sig; HOME = res.home || null;
+        if (state.activeNav === 'beranda' && !state.selectedActivityId && !homeEditing && !elcUserIsTyping()) renderAll();
+      } catch (e) {}
+    }
+
+    function renderHomeView(badgeEl, titleEl, actionsEl, contentEl) {
+      const isAdmin = state.role === 'admin';
+      badgeEl.textContent = homeEditing && isAdmin ? 'EDIT BERANDA' : 'BERANDA DIVISI';
+      badgeEl.className = homeEditing && isAdmin ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800' : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800';
+      titleEl.textContent = 'Informasi & Pengumuman Electrical Engineering Division';
+
+      if (homeEditing && isAdmin) { actionsEl.innerHTML = ''; contentEl.innerHTML = homeEditorHTML(); return; }
+
+      // Ikon edit: HANYA tampil untuk Admin ELC (server juga menolak simpan oleh non-admin)
+      actionsEl.innerHTML = isAdmin ? `
+        <button onclick="startHomeEdit()" title="Edit Beranda" aria-label="Edit Beranda" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Edit Beranda</span>
+        </button>` : '';
+
+      const h = homeData(), hero = h.hero || {};
+      const heroTitle = escapeHtml(hero.title || '').replace(/\{nama\}/gi, escapeHtml(ME.name));
+      const anns = h.announcements || [], cards = h.cards || [];
       contentEl.innerHTML = `
         <div class="space-y-4">
           <div class="p-5 rounded-2xl bg-gradient-to-r from-[#0b44a8] to-blue-700 text-white">
-            <p class="text-xs font-bold uppercase tracking-wider text-blue-200">Selamat Datang di GMI Portal</p>
-            <h2 class="text-lg font-extrabold mt-1">Halo, ${escapeHtml(ME.name)}!</h2>
-            <p class="text-xs text-blue-100 mt-1.5 leading-relaxed">
-              Gunakan portal ini untuk memantau penugasan aktivitas harian dari Admin ELC, melaporkan jam lembur proyek, serta mengajukan pemesanan kendaraan dinas operasional lapangan.
-            </p>
+            ${hero.label ? `<p class="text-xs font-bold uppercase tracking-wider text-blue-200">${escapeHtml(hero.label)}</p>` : ''}
+            <h2 class="text-lg font-extrabold mt-1">${heroTitle}</h2>
+            ${hero.text ? `<p class="text-xs text-blue-100 mt-1.5 leading-relaxed whitespace-pre-line">${escapeHtml(hero.text)}</p>` : ''}
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50">
-              <div class="flex items-center gap-2 text-[#0b44a8] font-extrabold text-xs mb-1.5">
-                <i data-lucide="shield-check" class="w-4 h-4"></i> SOP Keselamatan Kerja Listrik (LOTO)
-              </div>
-              <p class="text-xs text-gray-600 leading-relaxed">
-                Pastikan prosedur Lockout-Tagout (LOTO) dan pengecekan zero-voltage selalu dilakukan sebelum instalasi panel atau terminasi kabel daya.
-              </p>
+          ${anns.length ? `
+          <section aria-label="Pengumuman">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-700 flex items-center gap-1.5 mb-2"><i data-lucide="megaphone" class="w-4 h-4"></i> Pengumuman</h3>
+            <div class="space-y-2.5">${anns.map(a => `
+              <article class="p-4 rounded-2xl bg-amber-50 border border-amber-200 border-l-4 border-l-amber-500">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${a.title ? `<h4 class="text-sm font-extrabold text-gray-900">${escapeHtml(a.title)}</h4>` : ''}
+                  ${a.date ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">${escapeHtml(fmtDateId(a.date))}</span>` : ''}
+                </div>
+                ${a.text ? `<p class="text-xs text-gray-700 mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(a.text)}</p>` : ''}
+              </article>`).join('')}
             </div>
+          </section>` : ''}
+
+          ${cards.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${cards.map(c => `
             <div class="p-4 rounded-2xl border border-gray-200 bg-gray-50">
-              <div class="flex items-center gap-2 text-emerald-700 font-extrabold text-xs mb-1.5">
-                <i data-lucide="cpu" class="w-4 h-4"></i> Backup Program PLC & HMI
+              <div class="flex items-center gap-2 ${(HOME_COLORS[c.color] || HOME_COLORS.blue)[1]} font-extrabold text-xs mb-1.5">
+                <i data-lucide="${escapeHtml(c.icon || 'info')}" class="w-4 h-4 shrink-0"></i> ${escapeHtml(c.title)}
               </div>
-              <p class="text-xs text-gray-600 leading-relaxed">
-                Setiap perubahan parameter atau ladder diagram PLC wajib diarsipkan beserta nomor kode LPM pada menu Submit Activity.
-              </p>
-            </div>
+              ${c.text ? `<p class="text-xs text-gray-600 leading-relaxed whitespace-pre-line">${escapeHtml(c.text)}</p>` : ''}
+            </div>`).join('')}
+          </div>` : ''}
+
+          ${h.updatedAt ? `<p class="text-[11px] text-gray-400">Terakhir diperbarui ${escapeHtml(h.updatedAt)}${h.updatedBy ? ' oleh ' + escapeHtml(h.updatedBy) : ''}</p>` : ''}
+        </div>`;
+      elcLoadHome(false);
+    }
+
+    // ---------- Editor Beranda (Admin) ----------
+    const EDIT_INPUT = 'w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs text-gray-900 focus:border-[#0b44a8] outline-none';
+    function startHomeEdit() { if (state.role !== 'admin') return; homeDraft = JSON.parse(JSON.stringify(homeData())); homeDraft.cards = homeDraft.cards || []; homeDraft.announcements = homeDraft.announcements || []; homeEditing = true; renderAll(); }
+    function cancelHomeEdit() { homeEditing = false; homeDraft = null; renderAll(); }
+    function homeResetDefault() { if (!confirm('Kembalikan semua isi Beranda ke teks bawaan? (Belum tersimpan sampai Anda menekan Simpan)')) return; homeDraft = JSON.parse(JSON.stringify(DEFAULT_HOME)); renderAll(); }
+    function homeAdd(kind) {
+      if (kind === 'cards') { if (homeDraft.cards.length >= 12) { openToast('Maksimal 12 kartu info.', 'warning'); return; } homeDraft.cards.push({ icon: 'info', color: 'blue', title: '', text: '' }); }
+      else { if (homeDraft.announcements.length >= 20) { openToast('Maksimal 20 pengumuman.', 'warning'); return; } homeDraft.announcements.unshift({ date: todayWib(), title: '', text: '' }); }
+      renderAll();
+    }
+    function homeDel(kind, i) { homeDraft[kind].splice(i, 1); renderAll(); }
+    function homeMove(kind, i, dir) { const arr = homeDraft[kind], j = i + dir; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; renderAll(); }
+    function rowTools(kind, i, n) {
+      const b = (ic, fn, label, dis) => `<button type="button" onclick="${fn}" ${dis ? 'disabled' : ''} title="${label}" aria-label="${label}" class="p-1.5 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed text-gray-700 cursor-pointer"><i data-lucide="${ic}" class="w-3.5 h-3.5"></i></button>`;
+      return `<div class="flex items-center gap-1 shrink-0">${b('arrow-up', `homeMove('${kind}',${i},-1)`, 'Naikkan', i === 0)}${b('arrow-down', `homeMove('${kind}',${i},1)`, 'Turunkan', i === n - 1)}
+        <button type="button" onclick="homeDel('${kind}',${i})" title="Hapus" aria-label="Hapus" class="p-1.5 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-600 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`;
+    }
+    function homeEditorHTML() {
+      const d = homeDraft, lbl = t => `<label class="block text-[11px] font-bold text-gray-700 mb-1">${t}</label>`;
+      return `<form onsubmit="saveHome(event)" class="space-y-5">
+        <section class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0b44a8]">Kotak Sapaan (biru)</h3>
+          <div>${lbl('Teks kecil di atas')}<input class="${EDIT_INPUT}" maxlength="80" value="${escapeHtml(d.hero.label)}" oninput="homeDraft.hero.label=this.value" /></div>
+          <div>${lbl('Judul * <span class="font-semibold text-gray-500">(tulis {nama} agar diganti nama pengguna)</span>')}<input required class="${EDIT_INPUT}" maxlength="120" value="${escapeHtml(d.hero.title)}" oninput="homeDraft.hero.title=this.value" /></div>
+          <div>${lbl('Isi')}<textarea rows="3" maxlength="600" class="${EDIT_INPUT}" oninput="homeDraft.hero.text=this.value">${escapeHtml(d.hero.text)}</textarea></div>
+        </section>
+
+        <section class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Pengumuman (${d.announcements.length}/20)</h3>
+            <button type="button" onclick="homeAdd('announcements')" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold flex items-center gap-1 cursor-pointer"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Pengumuman</button>
+          </div>
+          ${d.announcements.length ? d.announcements.map((a, i) => `
+            <div class="p-3 rounded-xl bg-white border border-amber-200 space-y-2">
+              <div class="flex flex-wrap items-end gap-2">
+                <div class="w-40 shrink-0">${lbl('Tanggal')}<input type="date" class="${EDIT_INPUT}" value="${escapeHtml(a.date)}" oninput="homeDraft.announcements[${i}].date=this.value" /></div>
+                <div class="flex-1 min-w-[10rem]">${lbl('Judul')}<input class="${EDIT_INPUT}" maxlength="100" value="${escapeHtml(a.title)}" oninput="homeDraft.announcements[${i}].title=this.value" /></div>
+                ${rowTools('announcements', i, d.announcements.length)}
+              </div>
+              <div>${lbl('Isi pengumuman')}<textarea rows="3" maxlength="800" class="${EDIT_INPUT}" oninput="homeDraft.announcements[${i}].text=this.value">${escapeHtml(a.text)}</textarea></div>
+            </div>`).join('') : '<p class="text-xs text-amber-800/80">Belum ada pengumuman. Bagian ini disembunyikan dari Beranda sampai ada isinya.</p>'}
+        </section>
+
+        <section class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-800">Kartu Info (${d.cards.length}/12)</h3>
+            <button type="button" onclick="homeAdd('cards')" class="px-3 py-1.5 rounded-xl bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 text-[11px] font-extrabold flex items-center gap-1 cursor-pointer"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Kartu</button>
+          </div>
+          ${d.cards.length ? d.cards.map((c, i) => `
+            <div class="p-3 rounded-xl bg-white border border-gray-200 space-y-2">
+              <div class="flex flex-wrap items-end gap-2">
+                <div class="w-36 shrink-0">${lbl('Ikon')}<select class="${EDIT_INPUT}" onchange="homeDraft.cards[${i}].icon=this.value">${HOME_ICONS.map(([v, n]) => `<option value="${v}" ${v === c.icon ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+                <div class="w-28 shrink-0">${lbl('Warna judul')}<select class="${EDIT_INPUT}" onchange="homeDraft.cards[${i}].color=this.value">${Object.entries(HOME_COLORS).map(([v, o]) => `<option value="${v}" ${v === c.color ? 'selected' : ''}>${o[0]}</option>`).join('')}</select></div>
+                <div class="flex-1 min-w-[10rem]">${lbl('Judul')}<input class="${EDIT_INPUT}" maxlength="80" value="${escapeHtml(c.title)}" oninput="homeDraft.cards[${i}].title=this.value" /></div>
+                ${rowTools('cards', i, d.cards.length)}
+              </div>
+              <div>${lbl('Isi')}<textarea rows="2" maxlength="500" class="${EDIT_INPUT}" oninput="homeDraft.cards[${i}].text=this.value">${escapeHtml(c.text)}</textarea></div>
+            </div>`).join('') : '<p class="text-xs text-gray-500">Belum ada kartu info.</p>'}
+        </section>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 sticky bottom-0 bg-white/95 backdrop-blur py-3 border-t border-gray-200">
+          <button type="button" onclick="homeResetDefault()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold cursor-pointer">Kembalikan ke bawaan</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="cancelHomeEdit()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold cursor-pointer">Batal</button>
+            <button type="submit" ${homeSaving ? 'disabled' : ''} class="px-5 py-2 rounded-xl bg-[#0b44a8] hover:bg-blue-800 disabled:opacity-60 text-white text-xs font-extrabold shadow flex items-center gap-2 cursor-pointer"><i data-lucide="save" class="w-4 h-4"></i> Simpan Beranda</button>
           </div>
         </div>
-      `;
+      </form>`;
+    }
+    async function saveHome(e) {
+      e.preventDefault();
+      if (homeSaving) return;
+      if (!String(homeDraft.hero.title || '').trim()) { openToast('Judul sapaan wajib diisi.', 'warning'); return; }
+      homeSaving = true;
+      try {
+        const res = await elcApi({ action: 'elc_home_save', home: homeDraft });
+        if (!res || !res.ok) {
+          const m = (res && res.message) || 'Gagal menyimpan Beranda';
+          openToast(/Action tidak dikenali/i.test(m) ? 'Server belum diperbarui: tempel Electrical.gs & Code.gs terbaru, lalu deploy versi baru.' : m, 'warning'); return;
+        }
+        HOME = res.home; homeSig = JSON.stringify(res.home); homeLoadedAt = Date.now();
+        homeEditing = false; homeDraft = null;
+        renderAll(); openToast('Beranda berhasil disimpan dan tampil untuk seluruh tim.', 'success');
+      } catch (err) { openToast('Tidak dapat terhubung ke server', 'warning'); }
+      finally { homeSaving = false; }
     }
 
     // --- VIEW C: PROFIL (semua data dari akun GMI Portal) ---
