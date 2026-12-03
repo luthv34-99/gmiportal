@@ -115,6 +115,13 @@ function handle_(p) {
       case 'shop_stock_delete': out = shopStockDelete_(p); break;
       case 'elc_me':            out = elcMe_(p); break;
       case 'elc_set_role':      out = elcSetRole_(p); break;   // HANYA Admin ELC: ubah role akun
+      case 'elc_acts_get':      out = elcActsGet_(p); break;     // aktivitas milik saya (Admin: semua)
+      case 'elc_act_create':    out = elcActCreate_(p); break;   // HANYA Admin ELC: buat & tugaskan
+      case 'elc_act_submit':    out = elcActSubmit_(p); break;   // PIC / Admin: submit hasil
+      case 'elc_act_delete':    out = elcActDelete_(p); break;   // HANYA Admin ELC
+      case 'elc_act_import':    out = elcActImport_(p); break;   // HANYA Admin ELC: pindahkan data lama dari browser
+      case 'elc_home_get':      out = elcHomeGet_(p); break;     // konten Beranda divisi (semua tim ELC)
+      case 'elc_home_save':     out = elcHomeSave_(p); break;    // HANYA Admin ELC: edit Beranda
       default: out = { ok: false, message: 'Action tidak dikenali: ' + p.action };
     }
   } catch (err) {
