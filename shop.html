@@ -49,7 +49,7 @@
       <p class="text-[13px] mt-1">Pick whatever you need</p>
     </div>
     <nav id="nav" class="flex md:flex-col gap-1"></nav>
-    <button type="button" onclick="logout()" class="nav md:mt-auto ml-auto md:ml-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg>Logout</button>
+    <a href="index.html" class="nav md:mt-auto ml-auto md:ml-0 no-underline text-white"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg>Kembali ke Portal</a>
   </aside>
 
   <div class="flex-1 flex flex-col min-w-0">
@@ -114,27 +114,38 @@ function render(){
 }
 
 /* ---------- Katalog ---------- */
+const CATS=['Elektrik','Mekanik','Umum','Lainnya']; let cat='Elektrik';
+function setCat(c){cat=c;render()}
+const CART_SVG='<svg class="w-7 h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h3l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>';
+function card(i){return'<div class="card" tabindex="0" onclick="nav(\'detail\',\''+esc(i.id)+'\')" onkeydown="if(event.key===\'Enter\')nav(\'detail\',\''+esc(i.id)+'\')">'+
+  '<div class="im">'+(i.image?'<img src="'+esc(i.image)+'" alt="'+esc(i.name)+'"/>':'<span class="text-xs text-neutral-400">Tanpa foto</span>')+'</div>'+
+  '<p class="mt-2 font-medium text-[15px] leading-tight">'+esc(i.name)+'</p><p class="text-xs font-semibold">'+esc(i.brand)+'</p><p class="text-xs">'+esc(i.spec)+'</p>'+
+  '<p class="text-xs pr-8 '+(i.qty>0?'':'text-red-600 font-semibold')+'">Stock : '+fmt(i.qty)+' '+esc(i.unit)+'</p>'+
+  '<button type="button" aria-label="Tambah ke keranjang" onclick="event.stopPropagation();addCart(\''+esc(i.id)+'\',1)" class="absolute right-3 bottom-3 w-6 h-6 rounded-full bg-black text-white text-base leading-none cursor-pointer">+</button></div>'}
+function banner(){
+  const l=S.stock.filter(i=>i.image).sort((a,b)=>a.updatedAt<b.updatedAt?1:-1).slice(0,5);
+  if(!l.length)return'<div class="bg-white text-neutral-900 rounded-3xl h-40 sm:h-52 flex items-center justify-center text-center p-6"><div><p class="text-xl font-semibold">Selamat datang di GMI Shop</p><p class="text-sm text-neutral-500">Pick whatever you need</p></div></div>';
+  return'<div id="banner" class="flex overflow-x-auto snap-x snap-mandatory rounded-3xl" style="scrollbar-width:none">'+l.map(i=>'<button type="button" onclick="nav(\'detail\',\''+esc(i.id)+'\')" class="snap-center shrink-0 w-full h-44 sm:h-56 bg-white text-neutral-900 flex items-center gap-4 sm:gap-8 px-5 sm:px-10 text-left cursor-pointer"><img class="h-32 sm:h-44 w-32 sm:w-64 object-contain shrink-0" src="'+esc(i.image)+'" alt=""/><span class="min-w-0"><span class="block text-xs text-neutral-500">Barang terbaru</span><span class="block text-xl sm:text-2xl font-semibold truncate">'+esc(i.name)+'</span><span class="block text-sm font-semibold">'+esc(i.brand)+'</span><span class="block text-xs">'+esc(i.spec)+'</span><span class="block text-xs mt-1">Stock : '+fmt(i.qty)+' '+esc(i.unit)+'</span></span></button>').join('')+'</div>';
+}
+function totalBar(){const n=cart.length;return'<div class="sticky bottom-0 pt-3 pb-1 mt-4" style="background:#0b0b0b"><button type="button" onclick="nav(\'ambil\')" class="relative inline-flex items-center gap-3 bg-white text-neutral-900 rounded-full px-6 py-3 cursor-pointer">'+CART_SVG+'<b class="text-lg">Total Item</b><span>( '+n+' Item )</span>'+(n?'<i class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500"></i>':'')+'</button></div>'}
 function vGrid(){
-  const q=$('q').value.trim().toLowerCase();
-  let list=S.stock.filter(i=>!q||(i.name+' '+i.brand+' '+i.spec).toLowerCase().includes(q));
-  if(view==='rek'&&!q)list=list.filter(i=>i.qty>0);
-  if(!list.length)return'<p class="text-center text-sm text-neutral-400 py-16">'+(S.stock.length?'Tidak ada barang yang cocok.':'Belum ada barang. '+(S.isAdmin?'Tambahkan lewat menu Input Barang.':'Hubungi Admin gudang.'))+'</p>';
-  return'<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">'+list.map(i=>
-    '<div class="card" tabindex="0" onclick="nav(\'detail\',\''+esc(i.id)+'\')" onkeydown="if(event.key===\'Enter\')nav(\'detail\',\''+esc(i.id)+'\')">'+
-    '<div class="im">'+(i.image?'<img src="'+esc(i.image)+'" alt="'+esc(i.name)+'"/>':'<span class="text-xs text-neutral-400">Tanpa foto</span>')+'</div>'+
-    '<p class="mt-2 font-medium text-[15px] leading-tight">'+esc(i.name)+'</p><p class="text-xs font-semibold">'+esc(i.brand)+'</p><p class="text-xs">'+esc(i.spec)+'</p>'+
-    '<p class="text-xs pr-8 '+(i.qty>0?'':'text-red-600 font-semibold')+'">Stock : '+fmt(i.qty)+' '+esc(i.unit)+'</p>'+
-    '<button type="button" aria-label="Tambah ke keranjang" onclick="event.stopPropagation();addCart(\''+esc(i.id)+'\',1)" class="absolute right-3 bottom-3 w-6 h-6 rounded-full bg-black text-white text-base leading-none cursor-pointer">+</button></div>').join('')+'</div>';
+  const q=$('q').value.trim().toLowerCase(), home=view==='home';
+  let list=S.stock.filter(i=>!q||(i.name+' '+i.brand+' '+i.spec+' '+i.category).toLowerCase().includes(q));
+  if(!q&&home)list=list.filter(i=>i.category===cat);
+  if(!q&&view==='rek')list=list.filter(i=>i.qty>0);
+  const head=(home&&!q)?banner()+'<div class="flex gap-3 overflow-x-auto py-4">'+CATS.map(c=>'<button type="button" onclick="setCat(\''+c+'\')" class="shrink-0 min-w-[7rem] flex-1 rounded-full py-2 text-sm font-semibold cursor-pointer '+(c===cat?'bg-blue-900 text-white':'bg-white text-neutral-900')+'">'+c+'</button>').join('')+'</div>':'';
+  const body=list.length?'<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">'+list.map(card).join('')+'</div>':'<p class="text-center text-sm text-neutral-400 py-16">'+(S.stock.length?'Tidak ada barang di sini.':'Belum ada barang. '+(S.isAdmin?'Tambahkan lewat menu Input Barang.':'Hubungi Admin gudang.'))+'</p>';
+  return head+body+totalBar();
 }
 function vDetail(){
   const i=item(curId);if(!i)return'<p class="text-neutral-400">Barang tidak ditemukan.</p>';
   return'<h2 class="text-xl font-semibold">'+esc(i.name)+' '+esc(i.spec)+'</h2><div class="grid md:grid-cols-2 gap-6 mt-3">'+
     '<div class="bg-neutral-50 rounded-3xl h-56 md:h-64 flex items-center justify-center p-4">'+(i.image?'<img class="max-h-full max-w-full object-contain" src="'+esc(i.image)+'" alt=""/>':'<span class="text-sm text-neutral-400">Tanpa foto</span>')+'</div>'+
-    '<div><span class="lbl">Nama Barang</span><div class="pill">'+esc(i.name)+'</div><span class="lbl">Merk</span><div class="pill">'+esc(i.brand||'-')+'</div><span class="lbl">Spesifikasi</span><div class="pill">'+esc(i.spec||'-')+'</div></div></div>'+
-    '<span class="lbl">Deskripsi</span><div class="box min-h-[6rem] whitespace-pre-wrap">'+esc(i.desc)+'</div>'+
-    '<div class="flex flex-wrap items-end justify-between gap-4 mt-4"><div><span class="lbl">Jumlah</span><div class="flex gap-3 items-center"><input id="d_qty" type="number" min="0" step="any" value="1" class="pill !w-28"/><div class="pill !w-20">'+esc(i.unit||'Pcs')+'</div></div>'+
-    '<p class="text-xs mt-2 '+(i.qty>0?'text-emerald-400':'text-red-400')+'">Stok gudang: '+fmt(i.qty)+' '+esc(i.unit)+'</p></div>'+
-    '<button type="button" class="btnw" onclick="addCart(\''+esc(i.id)+'\',document.getElementById(\'d_qty\').value)">Tambahkan<br/>Keranjang</button></div>';
+    '<div><span class="lbl !mt-0">Nama Barang</span><div class="pill">'+esc(i.name)+'</div><span class="lbl">Merk</span><div class="pill">'+esc(i.brand||'-')+'</div><span class="lbl">Spesifikasi</span><div class="pill">'+esc(i.spec||'-')+'</div></div></div>'+
+    '<div class="grid md:grid-cols-[1fr_15rem] gap-6 mt-2"><div><span class="lbl">Deskripsi</span><div class="box min-h-[8rem] whitespace-pre-wrap">'+esc(i.desc)+'</div></div>'+
+    '<div><span class="lbl">Kategori</span><div class="pill">'+esc(i.category)+'</div><span class="lbl">Stock</span><div class="pill !w-28 mx-auto'+(i.qty>0?'':' !text-red-600 font-bold')+'">'+fmt(i.qty)+'</div></div></div>'+
+    '<div class="mt-5 rounded-3xl p-3 flex flex-wrap items-end justify-center gap-3 max-w-xl mx-auto" style="background:#14298f"><div class="text-center"><span class="font-semibold text-sm">Jumlah</span><div class="flex gap-2 mt-1"><input id="d_qty" type="number" min="0" step="any" value="1" class="pill !w-28" aria-label="Jumlah"/><div class="pill !w-20">'+esc(i.unit||'Pcs')+'</div></div></div>'+
+    '<button type="button" class="btnw flex items-center gap-3 flex-1 min-w-[10rem] justify-center" onclick="addCart(\''+esc(i.id)+'\',document.getElementById(\'d_qty\').value)">'+CART_SVG+'<span>Tambahkan<br/>Keranjang</span></button></div>';
 }
 function addCart(id,q){
   q=Number(q);if(!(q>0)){toast('Jumlah tidak valid.');return}
@@ -208,12 +219,12 @@ async function setStatus(id,sel){sel.disabled=true;try{const r=await api({action
 /* ---------- Input Barang (Admin) ---------- */
 function vAdmin(){
   const i=item(editId)||{id:'',name:'',brand:'',spec:'',unit:'',qty:'',desc:'',image:''}, img=formImg||i.image;
-  const list=S.stock.map(s=>'<tr class="border-t border-neutral-700"><td class="py-2 pr-3">'+esc(s.name)+'</td><td class="pr-3">'+esc(s.brand)+'</td><td class="pr-3">'+esc(s.spec)+'</td><td class="pr-3 text-right font-mono">'+fmt(s.qty)+' '+esc(s.unit)+'</td><td class="text-right"><button type="button" onclick="nav(\'adm\',\''+esc(s.id)+'\')" class="text-xs underline cursor-pointer">Edit</button></td></tr>').join('');
+  const list=S.stock.map(s=>'<tr class="border-t border-neutral-700"><td class="py-2 pr-3">'+esc(s.name)+'</td><td class="pr-3">'+esc(s.brand)+'</td><td class="pr-3">'+esc(s.category)+'</td><td class="pr-3">'+esc(s.spec)+'</td><td class="pr-3 text-right font-mono">'+fmt(s.qty)+' '+esc(s.unit)+'</td><td class="text-right"><button type="button" onclick="nav(\'adm\',\''+esc(s.id)+'\')" class="text-xs underline cursor-pointer">Edit</button></td></tr>').join('');
   return'<h2 class="text-center text-xl font-semibold">'+(i.id?'Update Barang':'Registrasi Barang')+'</h2>'+
   '<form onsubmit="saveItem(event)" autocomplete="off"><div class="grid md:grid-cols-2 gap-6 mt-3">'+
     '<label class="bg-neutral-50 rounded-3xl h-56 md:h-64 flex flex-col items-center justify-center p-4 cursor-pointer text-neutral-500 text-xs focus-within:ring-4 ring-violet-500">'+(img?'<img id="pv" class="max-h-full max-w-full object-contain" src="'+esc(img)+'" alt=""/>':'<span id="pv">Klik untuk pilih foto barang</span>')+'<input type="file" accept="image/*" class="sr-only" onchange="pickImg(this)"/></label>'+
     '<div><label class="lbl" for="a_name">Nama Barang</label><input id="a_name" required maxlength="100" class="pill" value="'+esc(i.name)+'"/><label class="lbl" for="a_brand">Merk</label><input id="a_brand" maxlength="60" class="pill" value="'+esc(i.brand)+'"/><label class="lbl" for="a_spec">Spesifikasi</label><input id="a_spec" maxlength="200" class="pill" value="'+esc(i.spec)+'"/></div></div>'+
-  '<label class="lbl" for="a_desc">Deskripsi</label><textarea id="a_desc" maxlength="1000" rows="3" class="box">'+esc(i.desc)+'</textarea>'+
+  '<div class="grid md:grid-cols-[1fr_15rem] gap-4"><div><label class="lbl" for="a_desc">Deskripsi</label><textarea id="a_desc" maxlength="1000" rows="4" class="box">'+esc(i.desc)+'</textarea></div><div><label class="lbl" for="a_cat">Kategori</label><select id="a_cat" class="pill">'+CATS.map(c=>'<option'+(c===(i.category||'Elektrik')?' selected':'')+'>'+c+'</option>').join('')+'</select></div></div>'+
   '<div class="flex flex-wrap items-end justify-between gap-4 mt-4"><div><span class="lbl">Jumlah</span><div class="flex gap-3"><input id="a_qty" type="number" min="0" step="any" required class="pill !w-28" value="'+esc(i.qty)+'" aria-label="Jumlah stok"/><input id="a_unit" maxlength="20" placeholder="Pcs" class="pill !w-24" value="'+esc(i.unit)+'" aria-label="Satuan"/></div></div>'+
   '<div class="flex gap-2">'+(i.id?'<button type="button" class="btnw !bg-red-100 !text-red-700" onclick="delItem()">Hapus</button><button type="button" class="btnw" onclick="nav(\'adm\',\'\')">Barang baru</button>':'')+'<button type="submit" id="btnSave" class="btnw">'+(i.id?'UPDATE BARANG':'SIMPAN BARANG')+'</button></div></div></form>'+
   '<h3 class="text-base font-semibold mt-8 mb-2">Daftar barang</h3><div class="overflow-x-auto"><table class="w-full text-xs text-left"><tbody>'+(list||'<tr><td class="text-neutral-400 py-4">Belum ada barang.</td></tr>')+'</tbody></table></div>';
@@ -235,7 +246,7 @@ function pickImg(inp){
 async function saveItem(e){
   e.preventDefault();const btn=$('btnSave');btn.disabled=true;
   try{
-    const res=await api({action:'shop_stock_save',id:editId,name:$('a_name').value,brand:$('a_brand').value,spec:$('a_spec').value,unit:$('a_unit').value,qty:$('a_qty').value,desc:$('a_desc').value,image:formImg});
+    const res=await api({action:'shop_stock_save',id:editId,name:$('a_name').value,brand:$('a_brand').value,spec:$('a_spec').value,unit:$('a_unit').value,qty:$('a_qty').value,desc:$('a_desc').value,category:$('a_cat').value,image:formImg});
     if(!res||!res.ok){toast((res&&res.message)||'Gagal menyimpan.');return}
     toast(res.message);editId='';formImg='';await load(true);
   }catch(err){toast('Tidak dapat terhubung ke server.')}
@@ -247,6 +258,7 @@ async function delItem(){
   catch(err){toast('Tidak dapat terhubung ke server.')}
 }
 
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{const b=$('banner');if(!b||b.scrollWidth<=b.clientWidth)return;b.scrollTo({left:b.scrollLeft+b.clientWidth>=b.scrollWidth-4?0:b.scrollLeft+b.clientWidth,behavior:'smooth'})},4500);
 window.addEventListener('DOMContentLoaded',async()=>{
   saveCart();
   if(!getSession()){showOnly('needLogin');return}
