@@ -1,8 +1,8 @@
 /* Service worker GMI Portal: membuat web dapat dipasang sebagai aplikasi (PWA).
  * Strategi: jaringan dulu (selalu mendapat versi terbaru), cache hanya sebagai cadangan saat offline.
  * Permintaan lintas-domain (Google Apps Script, CDN) tidak disentuh sama sekali. */
-const CACHE = 'gmi-shell-v5';
-const SHELL = ['./', 'index.html', 'laporan.html', 'absensi.html', 'shop.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'gmi-shell-v6';
+const SHELL = ['./', 'index.html', 'laporan.html', 'absensi.html', 'shop.html', 'meeting.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
