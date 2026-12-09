@@ -115,6 +115,10 @@ function handle_(p) {
       case 'shop_order_status': out = shopOrderStatus_(p); break;
       case 'shop_stock_save':   out = shopStockSave_(p); break;
       case 'shop_stock_delete': out = shopStockDelete_(p); break;
+      case 'mom_save':          out = momSave_(p); break;      // Minute of Meeting: simpan/ubah milik sendiri
+      case 'mom_list':          out = momList_(p); break;      // miliknya | admin: semua
+      case 'mom_get':           out = momGet_(p); break;
+      case 'mom_delete':        out = momDelete_(p); break;
       case 'elc_me':            out = elcMe_(p); break;
       case 'elc_set_role':      out = elcSetRole_(p); break;   // HANYA Admin ELC: ubah role akun
       case 'elc_acts_get':      out = elcActsGet_(p); break;     // aktivitas milik saya (Admin: semua)
