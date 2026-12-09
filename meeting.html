@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Minute of Meeting - PT. Global Mega Indonesia</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="application-name" content="GMI Minute of Meeting" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GMI MoM" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- QRCode.js untuk Tanda Tangan Digital Cryptograph -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+    body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    @supports (padding: env(safe-area-inset-top)) {
+      body { padding-bottom: env(safe-area-inset-bottom); }
+      header.no-print {
+        padding-top: calc(0.625rem + env(safe-area-inset-top));
+        padding-left: max(1rem, env(safe-area-inset-left));
+        padding-right: max(1rem, env(safe-area-inset-right));
+      }
+    }
+
+    /* ---- Komponen form ---- */
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: .75rem; padding: .875rem; }
+    .card-h { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #1e3a8a; }
+    .lab { display: block; font-size: 11px; font-weight: 600; color: #334155; margin-bottom: .25rem; }
+    .inp { width: 100%; padding: .375rem .625rem; font-size: .75rem; border: 1px solid #cbd5e1; border-radius: .5rem; background: #fff; outline: none; color: #0f172a; }
+    .inp:focus { box-shadow: 0 0 0 2px #3b82f6; border-color: #3b82f6; }
+    textarea.inp { resize: vertical; line-height: 1.35; }
+    .btn-s { padding: .25rem .625rem; font-size: 11px; font-weight: 700; border-radius: .375rem; cursor: pointer; }
+    .row-box { background: #fff; border: 1px solid #e2e8f0; border-radius: .5rem; padding: .5rem; }
+    .row-tools button { width: 1.4rem; height: 1.4rem; border-radius: .3rem; font-size: 11px; font-weight: 800; color: #475569; cursor: pointer; }
+    .row-tools button:hover { background: #e2e8f0; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    /* ---- Dokumen kertas A4 ---- */
+    .a4-paper {
+      width: 210mm; min-height: 290mm; background: #fff; color: #000;
+      padding: 10mm 12mm; box-shadow: 0 10px 30px rgba(0,0,0,.14); margin: 0 auto; box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif; font-size: 9pt; line-height: 1.32;
+    }
+    .doc-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: -1.25px; }
+    .doc-table:first-child { margin-top: 0; }
+    .doc-table td, .doc-table th {
+      border: 1.25px solid #000; padding: 4px 7px; vertical-align: top;
+      word-wrap: break-word; overflow-wrap: break-word;
+    }
+    .doc-table-thick { border: 2px solid #000; }
+    .doc-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .doc-table thead { display: table-header-group; }
+    .label-id { font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; display: block; line-height: 1.15; }
+    .label-en { font-size: 6.8pt; font-style: italic; font-weight: 600; color: #333; display: block; line-height: 1.15; }
+    .th-cell { background: #f1f5f9; text-align: center; vertical-align: middle !important; }
+    .section-banner { background-color: #d9e1f2; font-weight: 700; text-align: center; padding: 4px 6px; }
+    .pre { white-space: pre-wrap; }
+    .nowrap-sig { break-inside: avoid; page-break-inside: avoid; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; @bottom-right { content: "Hal. " counter(page) " / " counter(pages); font: 7pt Arial, sans-serif; color: #444; } }
+      html, body { height: auto !important; overflow: visible !important; }
+      body { background: #fff !important; margin: 0 !important; padding: 0 !important; display: block !important; }
+      .no-print { display: none !important; }
+      main { display: block !important; overflow: visible !important; }
+      .print-wrapper { display: block !important; width: 100% !important; height: auto !important; overflow: visible !important; background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      #zoomBox { height: auto !important; width: auto !important; }
+      #zoomWrap { transform: none !important; }
+      .a4-paper { width: 100% !important; min-height: auto !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      .section-banner, .th-cell { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    #zoomWrap { transform-origin: top left; transition: transform .15s ease-out; }
+    #zoomBox { margin: 0 auto; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+  <div id="loadingBox" class="no-print h-screen flex items-center justify-center text-sm text-slate-500">Memuat…</div>
+
+  <div id="needLogin" class="no-print hidden h-screen items-center justify-center p-4">
+    <div class="max-w-sm bg-white text-slate-800 rounded-2xl p-6 text-center space-y-3 shadow-xl border border-slate-200">
+      <h2 class="text-lg font-extrabold">Silakan masuk dulu</h2>
+      <p class="text-xs text-slate-500">Masuk lewat Beranda GMI Portal, lalu buka aplikasi Minute of Meeting.</p>
+      <a href="index.html" class="inline-block px-4 py-2 text-xs font-bold bg-blue-600 text-white rounded-lg no-underline">Ke Beranda</a>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header id="appHeader" class="no-print hidden bg-slate-900 text-white px-4 py-2.5 shadow-md flex-wrap items-center justify-between gap-2 shrink-0 z-30">
+    <div class="flex items-center gap-3">
+      <a href="index.html" title="Kembali ke Beranda GMI Portal" class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 rounded-lg transition no-underline">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"></path></svg>
+        <span class="hidden sm:inline">Beranda</span>
+      </a>
+      <div class="bg-white px-2.5 py-1 rounded-lg shadow flex items-center justify-center">
+        <svg width="64" height="24" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo GMI">
+          <path d="M97 6H54C24 6 5 23 5 48C5 73 24 90 54 90H97V41H47V54H81V76H55C33 76 21 65 21 48C21 31 33 20 55 20H97V6Z" fill="#0F2C8C"/>
+          <path d="M98 6H128L165 65L173 6H203L227 90H208L190 25L181 90H163L122 25L141 90H122L98 6Z" fill="#0F2C8C"/>
+          <path d="M227 6H246V90H227V6Z" fill="#0F2C8C"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold leading-tight">Minute of Meeting</h1>
+        <p class="text-[11px] text-slate-400 hidden sm:block">PT. Global Mega Indonesia — Form MOM-01</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <span id="saveBadge" class="px-2 py-1 text-[10px] font-bold rounded-full bg-slate-800 text-slate-300 border border-slate-700">Draf baru</span>
+      <button type="button" onclick="openList()" class="px-3 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 rounded-lg transition cursor-pointer">Daftar Notulen</button>
+      <button type="button" onclick="newDoc()" class="px-3 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 rounded-lg transition cursor-pointer">Baru</button>
+      <button type="button" id="btnSave" onclick="saveCloud()" class="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow transition cursor-pointer disabled:opacity-50">Simpan</button>
+      <button type="button" onclick="window.print()" class="px-3 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+        <span>Cetak / PDF</span>
+      </button>
+      <span id="userChip" class="hidden sm:inline text-[11px] text-slate-300 max-w-[10rem] truncate"></span>
+    </div>
+  </header>
+
+  <!-- TAB MOBILE -->
+  <div id="mobileTabs" class="no-print hidden lg:hidden bg-white border-b border-slate-200 shrink-0">
+    <button type="button" id="tabFormBtn" onclick="switchMobileTab('form')" class="flex-1 py-2.5 text-xs font-bold text-blue-700 border-b-2 border-blue-700 bg-blue-50/50">Isi Form</button>
+    <button type="button" id="tabPreviewBtn" onclick="switchMobileTab('preview')" class="flex-1 py-2.5 text-xs font-semibold text-slate-600 border-b-2 border-transparent">Pratinjau</button>
+  </div>
+
+  <main id="workspace" class="hidden flex-1 overflow-hidden">
+
+    <!-- PANEL FORM -->
+    <aside id="formPanel" class="no-print w-full lg:w-[440px] xl:w-[480px] bg-white border-r border-slate-200 flex flex-col overflow-hidden shrink-0">
+      <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+
+        <!-- 1. Dokumen -->
+        <div class="card space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="card-h">1. Dokumen &amp; Kop</h2>
+            <span id="kopStatus" class="text-[10px] text-slate-500"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-2">
+              <label class="lab" for="f_docNo">Nomor Dokumen</label>
+              <input id="f_docNo" data-k="docNo" class="inp font-mono font-bold" />
+            </div>
+            <div>
+              <label class="lab" for="f_revision">Revisi</label>
+              <input id="f_revision" data-k="revision" class="inp font-mono" maxlength="6" />
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500">Kop perusahaan (nama, alamat, logo) memakai kop resmi yang diatur Admin di Generator Laporan.</p>
+        </div>
+
+        <!-- 2. Informasi rapat -->
+        <div class="card space-y-3">
+          <h2 class="card-h">2. Informasi Rapat</h2>
+          <div>
+            <label class="lab" for="f_title">Judul / Topik Rapat</label>
+            <input id="f_title" data-k="title" class="inp" placeholder="Contoh: Kick-off Meeting Project Jig Model 737" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="lab" for="f_type">Jenis Rapat</label>
+              <select id="f_type" data-k="type" class="inp">
+                <option>Internal</option><option>Dengan Customer</option><option>Dengan Vendor / Supplier</option>
+                <option>Kick-off Project</option><option>Evaluasi / Review Project</option><option>Troubleshooting</option><option>Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="lab" for="f_projectNo">No. Project</label>
+              <input id="f_projectNo" data-k="projectNo" class="inp font-mono uppercase" placeholder="GMI26-E14" />
+            </div>
+          </div>
+          <div>
+            <label class="lab" for="f_customer">Customer / Perusahaan Terkait</label>
+            <input id="f_customer" data-k="customer" class="inp" placeholder="Contoh: PT. Global Mega Indonesia" />
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-3 sm:col-span-1">
+              <label class="lab" for="f_date">Tanggal</label>
+              <input id="f_date" type="date" data-k="date" class="inp" />
+            </div>
+            <div>
+              <label class="lab" for="f_start">Mulai</label>
+              <input id="f_start" type="time" data-k="start" class="inp" />
+            </div>
+            <div>
+              <label class="lab" for="f_end">Selesai</label>
+              <input id="f_end" type="time" data-k="end" class="inp" />
+            </div>
+          </div>
+          <div>
+            <label class="lab" for="f_venue">Tempat / Media Rapat</label>
+            <input id="f_venue" data-k="venue" class="inp" placeholder="Ruang meeting lt. 2 / Google Meet / Zoom" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="lab" for="f_chair">Pimpinan Rapat</label>
+              <input id="f_chair" data-k="chair" class="inp" />
+            </div>
+            <div>
+              <label class="lab" for="f_minuteTaker">Notulis</label>
+              <input id="f_minuteTaker" data-k="minuteTaker" class="inp" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Peserta -->
+        <div class="card space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="card-h">3. Peserta Rapat</h2>
+            <button type="button" onclick="addRow('attendees')" class="btn-s bg-blue-100 hover:bg-blue-200 text-blue-800">+ Peserta</button>
+          </div>
+          <div id="list_attendees" class="space-y-2"></div>
+        </div>
+
+        <!-- 4. Agenda -->
+        <div class="card space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="card-h">4. Agenda</h2>
+            <button type="button" onclick="addRow('agenda')" class="btn-s bg-blue-100 hover:bg-blue-200 text-blue-800">+ Agenda</button>
+          </div>
+          <div id="list_agenda" class="space-y-2"></div>
+        </div>
+
+        <!-- 5. Pembahasan -->
+        <div class="card space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="card-h">5. Pembahasan &amp; Keputusan</h2>
+            <button type="button" onclick="addRow('items')" class="btn-s bg-blue-100 hover:bg-blue-200 text-blue-800">+ Pokok Bahasan</button>
+          </div>
+          <div id="list_items" class="space-y-2"></div>
+        </div>
+
+        <!-- 6. Action items -->
+        <div class="card space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="card-h">6. Tindak Lanjut (Action Items)</h2>
+            <button type="button" onclick="addRow('actions')" class="btn-s bg-blue-100 hover:bg-blue-200 text-blue-800">+ Tindakan</button>
+          </div>
+          <div id="list_actions" class="space-y-2"></div>
+        </div>
+
+        <!-- 7. Catatan -->
+        <div class="card space-y-3">
+          <h2 class="card-h">7. Catatan &amp; Rapat Berikutnya</h2>
+          <div>
+            <label class="lab" for="f_notes">Catatan Tambahan</label>
+            <textarea id="f_notes" data-k="notes" rows="3" class="inp"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="lab" for="f_nextDate">Rapat Berikutnya (tanggal)</label>
+              <input id="f_nextDate" type="date" data-k="nextDate" class="inp" />
+            </div>
+            <div>
+              <label class="lab" for="f_nextNote">Waktu / Tempat</label>
+              <input id="f_nextNote" data-k="nextNote" class="inp" placeholder="09:00 WIB, Google Meet" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. Lampiran -->
+        <div class="card space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="card-h">8. Lampiran Foto / Gambar</h2>
+            <label class="btn-s bg-blue-100 hover:bg-blue-200 text-blue-800 cursor-pointer">+ Foto
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleImages(event)" />
+            </label>
+          </div>
+          <div id="list_images" class="space-y-2"></div>
+        </div>
+
+        <!-- 9. Tanda tangan -->
+        <div class="card space-y-2.5">
+          <h2 class="card-h">9. Tanda Tangan &amp; Persetujuan</h2>
+          <div id="sigForms" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 10. Lokasi & timestamp -->
+        <div class="card space-y-3">
+          <h2 class="card-h">10. Lokasi &amp; Timestamp Pembuatan</h2>
+          <div>
+            <label class="lab" for="f_location">Dibuat di</label>
+            <input id="f_location" data-k="location" class="inp" />
+          </div>
+          <div class="flex gap-2 items-end">
+            <div class="flex-1">
+              <label class="lab" for="f_timestamp">Waktu pembuatan dokumen</label>
+              <input id="f_timestamp" data-k="timestamp" class="inp font-mono" />
+            </div>
+            <button type="button" onclick="refreshTimestamp()" class="btn-s bg-blue-100 hover:bg-blue-200 text-blue-800 py-2">Perbarui</button>
+          </div>
+        </div>
+
+        <div class="h-6"></div>
+      </div>
+    </aside>
+
+    <!-- PANEL PRATINJAU -->
+    <section id="previewPanel" class="hidden lg:block flex-1 bg-slate-300/80 overflow-y-auto custom-scroll p-4 sm:p-6 print-wrapper">
+      <div class="no-print max-w-[210mm] mx-auto mb-3 bg-white/90 backdrop-blur border border-slate-300 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-slate-700 flex items-center gap-2">
+          <span>Pratinjau Dokumen A4</span>
+          <span id="pageBadge" class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-[10px] font-extrabold">1 Halaman</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="zoomBy(-0.1)" class="px-2 py-1 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer">-</button>
+          <span id="zoomLabel" class="text-xs font-mono font-bold text-slate-800 w-12 text-center">100%</span>
+          <button type="button" onclick="zoomBy(0.1)" class="px-2 py-1 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg cursor-pointer">+</button>
+          <button type="button" onclick="fitPreview()" class="ml-1 px-2.5 py-1 text-[11px] font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg cursor-pointer">Fit Layar</button>
+        </div>
+      </div>
+      <div id="zoomBox">
+        <div id="zoomWrap"><div id="momDoc" class="a4-paper"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DAFTAR NOTULEN -->
+  <div id="listModal" class="no-print fixed inset-0 bg-slate-900/75 hidden items-center justify-center z-50 p-4" onclick="if(event.target===this)closeList()">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-bold">Daftar Notulen Tersimpan</h3>
+        <button type="button" onclick="closeList()" aria-label="Tutup" class="text-slate-300 hover:text-white cursor-pointer text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-3 border-b border-slate-200 flex flex-wrap items-center gap-2 shrink-0">
+        <input id="listSearch" oninput="renderList()" placeholder="Cari no. dokumen, judul, atau customer…" class="inp flex-1 min-w-[12rem]" />
+        <label id="listMineWrap" class="hidden items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="listMine" onchange="openList()" class="accent-blue-600" /> Hanya milik saya
+        </label>
+      </div>
+      <div id="listBody" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2 text-sm"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden max-w-[90vw] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+<script>
+/* =====================================================================
+ *  Minute of Meeting — GMI Portal
+ *  Sesi memakai sesi Beranda (gmi_portal_session_v1). Data tersimpan di Google Sheets (Meeting.gs).
+ * ===================================================================== */
+const PORTAL_SESSION_KEY = 'gmi_portal_session_v1';
+const DRAFT_KEY = 'gmi_mom_draft_v1';
+const KOP_KEY = 'gmi_mom_kop_v1';
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyJ0wb7hkwaYX-p3zXsrq4lt-uWintdnY4mFSY5G-2uvZsEOhHK0rZ2AfZyMn0SA3A3/exec';
+const DEFAULT_KOP = {
+  compName: 'PT. GLOBAL MEGA INDONESIA',
+  compAddress: 'Kawasan Industri Jababeka 1\nJln. Jababeka III H Blok C17 ET, Kec. Cikarang Utara\nKabupaten Bekasi, Jawa Barat 17530',
+  compPhone: 'Telp: 021-89836826 | HP/WA: 0813-2073-375',
+  logo: ''
+};
+const IMG_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+const SIG_MAX_CHARS = 150000;
+const MAX_IMAGES = 12;
+const SIG_ROLES = [
+  { k: 'notulis',  title: 'Dibuat Oleh', en: 'Prepared by',  def: 'Notulis' },
+  { k: 'chair',    title: 'Pimpinan Rapat', en: 'Chairperson', def: 'Pimpinan Rapat' },
+  { k: 'approver', title: 'Disetujui / Mengetahui', en: 'Approved by', def: 'Approver' }
+];
+
+let CONFIG_GAS_URL = '';
+let KOP = { ...DEFAULT_KOP };
+let ME = null;           // sesi portal
+let M = null;            // state dokumen
+let dirty = false, saving = false;
+const $ = id => document.getElementById(id);
+
+/* ---------- util ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const DAYS = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+function fmtDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!m) return '';
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function fmtShort(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+const pad = n => String(n).padStart(2, '0');
+function todayIso() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function nowStamp() { const d = new Date(); return `${todayIso()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} WIB`; }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.add('hidden'), 3200); }
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+/* ---------- server ---------- */
+async function loadUrl() {
+  try {
+    const r = await fetch('webapp.txt?_=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    for (const raw of (await r.text()).split(/\r?\n/)) {
+      const l = raw.trim();
+      if (l && !l.startsWith('#') && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(l)) { CONFIG_GAS_URL = l; break; }
+    }
+  } catch (e) { /* pakai URL bawaan */ }
+}
+const urlReady = loadUrl();
+function getSession() {
+  try { const s = JSON.parse(localStorage.getItem(PORTAL_SESSION_KEY) || 'null'); if (s && s.sessionToken) return s; } catch (e) {}
+  return null;
+}
+async function api(payload) {
+  await urlReady;
+  const body = { ...payload }, s = getSession();
+  if (s) body.sessionToken = s.sessionToken;
+  const r = await fetch(CONFIG_GAS_URL || DEFAULT_GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+  return JSON.parse(await r.text());
+}
+
+/* ---------- state ---------- */
+function blankSig(name, role) { return { mode: 'manual', name: name || '', role: role || '', img: '', hash: '', ts: '' }; }
+function blankDoc() {
+  const s = getSession() || {};
+  const d = new Date();
+  return {
+    id: '', docNo: `MOM-${d.getFullYear()}${pad(d.getMonth() + 1)}-001`, revision: '00',
+    title: '', type: 'Internal', customer: '', projectNo: '',
+    date: todayIso(), start: '', end: '', venue: '', chair: '', minuteTaker: s.name || '',
+    attendees: [{ name: s.name || '', org: 'PT. Global Mega Indonesia', role: s.role || '', status: 'Hadir' }],
+    agenda: [''], items: [{ topic: '', discussion: '', decision: '' }], actions: [],
+    notes: '', nextDate: '', nextNote: '', images: [],
+    sig: { notulis: blankSig(s.name, s.role), chair: blankSig(), approver: blankSig() },
+    location: 'Cikarang Utara, Kabupaten Bekasi', timestamp: nowStamp()
+  };
+}
+function normalize(src) {
+  const b = blankDoc(), o = { ...b, ...(src || {}) };
+  ['attendees', 'agenda', 'items', 'actions', 'images'].forEach(k => { if (!Array.isArray(o[k])) o[k] = b[k]; });
+  o.attendees = o.attendees.map(a => ({ name: '', org: '', role: '', status: 'Hadir', ...(a || {}) }));
+  o.agenda = o.agenda.map(a => String(a == null ? '' : a));
+  o.items = o.items.map(a => ({ topic: '', discussion: '', decision: '', ...(a || {}) }));
+  o.actions = o.actions.map(a => ({ task: '', pic: '', due: '', status: 'Open', ...(a || {}) }));
+  o.images = o.images.filter(i => i && IMG_RE.test(String(i.src || ''))).map(i => ({ src: i.src, caption: String(i.caption || ''), size: i.size || 'half' }));
+  o.sig = { ...b.sig, ...(src && src.sig ? src.sig : {}) };
+  SIG_ROLES.forEach(r => {
+    const x = { ...blankSig(), ...(o.sig[r.k] || {}) };
+    if (!['empty', 'manual', 'cryptograph', 'image'].includes(x.mode)) x.mode = 'manual';
+    if (x.img && !IMG_RE.test(x.img)) x.img = '';
+    o.sig[r.k] = x;
+  });
+  return o;
+}
+
+/* ---------- penyimpanan draf lokal ---------- */
+const saveDraft = debounce(() => {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ u: (ME && ME.email) || '', at: Date.now(), doc: M })); } catch (e) { /* kuota penuh: abaikan */ }
+}, 600);
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (d && d.doc && (!ME || !d.u || d.u === ME.email)) return normalize(d.doc);
+  } catch (e) {}
+  return null;
+}
+function setBadge() {
+  const b = $('saveBadge');
+  if (saving) { b.textContent = 'Menyimpan…'; return; }
+  if (M.id) { b.textContent = dirty ? 'Ada perubahan belum disimpan' : 'Tersimpan di database'; b.className = 'px-2 py-1 text-[10px] font-bold rounded-full border ' + (dirty ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'); }
+  else { b.textContent = dirty ? 'Draf belum disimpan' : 'Draf baru'; b.className = 'px-2 py-1 text-[10px] font-bold rounded-full bg-slate-800 text-slate-300 border border-slate-700'; }
+}
+function touch() { dirty = true; setBadge(); schedRender(); saveDraft(); }
+
+/* ---------- form <-> state ---------- */
+function fillScalars() {
+  document.querySelectorAll('[data-k]').forEach(el => { el.value = M[el.dataset.k] == null ? '' : M[el.dataset.k]; });
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!t.dataset) return;
+  if (t.dataset.k) { M[t.dataset.k] = t.dataset.k === 'projectNo' ? t.value.toUpperCase() : t.value; touch(); }
+  else if (t.dataset.l) { const row = M[t.dataset.l][+t.dataset.i]; if (row != null) { if (t.dataset.f) row[t.dataset.f] = t.value; else M[t.dataset.l][+t.dataset.i] = t.value; touch(); } }
+  else if (t.dataset.s) { M.sig[t.dataset.s][t.dataset.f] = t.value; if (M.sig[t.dataset.s].mode === 'cryptograph') { /* hash tetap sampai diperbarui */ } touch(); }
+});
+
+const NEW_ROW = {
+  attendees: () => ({ name: '', org: '', role: '', status: 'Hadir' }),
+  agenda: () => '',
+  items: () => ({ topic: '', discussion: '', decision: '' }),
+  actions: () => ({ task: '', pic: '', due: '', status: 'Open' })
+};
+function addRow(list) { M[list].push(NEW_ROW[list]()); renderLists(); touch(); const box = $('list_' + list); const last = box.lastElementChild; if (last) { const f = last.querySelector('input,textarea'); if (f) f.focus(); } }
+function delRow(list, i) { M[list].splice(i, 1); renderLists(); touch(); }
+function moveRow(list, i, d) { const j = i + d; if (j < 0 || j >= M[list].length) return; const a = M[list]; [a[i], a[j]] = [a[j], a[i]]; renderLists(); touch(); }
+const tools = (list, i, n) => `<div class="row-tools flex items-center gap-0.5 shrink-0">
+  ${list !== 'attendees' ? `<button type="button" onclick="moveRow('${list}',${i},-1)" ${i === 0 ? 'disabled style="opacity:.3"' : ''} aria-label="Naik" title="Naik">&uarr;</button><button type="button" onclick="moveRow('${list}',${i},1)" ${i === n - 1 ? 'disabled style="opacity:.3"' : ''} aria-label="Turun" title="Turun">&darr;</button>` : ''}
+  <button type="button" onclick="delRow('${list}',${i})" aria-label="Hapus" title="Hapus" style="color:#b91c1c">&times;</button></div>`;
+const empty = t => `<div class="text-[11px] text-slate-400 italic">${t}</div>`;
+
+function renderLists() {
+  const A = M.attendees;
+  $('list_attendees').innerHTML = A.length ? A.map((a, i) => `<div class="row-box space-y-1.5">
+    <div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500 w-5">${i + 1}.</span>
+      <input class="inp" data-l="attendees" data-i="${i}" data-f="name" value="${esc(a.name)}" placeholder="Nama" aria-label="Nama peserta ${i + 1}" />${tools('attendees', i, A.length)}</div>
+    <div class="grid grid-cols-3 gap-1.5">
+      <input class="inp" data-l="attendees" data-i="${i}" data-f="org" value="${esc(a.org)}" placeholder="Perusahaan / Dept." aria-label="Perusahaan" />
+      <input class="inp" data-l="attendees" data-i="${i}" data-f="role" value="${esc(a.role)}" placeholder="Jabatan" aria-label="Jabatan" />
+      <select class="inp" data-l="attendees" data-i="${i}" data-f="status" aria-label="Kehadiran">${['Hadir', 'Izin', 'Tidak Hadir'].map(s => `<option ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    </div></div>`).join('') : empty('Belum ada peserta.');
+
+  $('list_agenda').innerHTML = M.agenda.length ? M.agenda.map((a, i) => `<div class="flex items-center gap-1.5">
+    <span class="text-[11px] font-bold text-slate-500 w-5">${i + 1}.</span>
+    <input class="inp" data-l="agenda" data-i="${i}" value="${esc(a)}" placeholder="Butir agenda" aria-label="Agenda ${i + 1}" />${tools('agenda', i, M.agenda.length)}</div>`).join('') : empty('Belum ada agenda.');
+
+  $('list_items').innerHTML = M.items.length ? M.items.map((a, i) => `<div class="row-box space-y-1.5">
+    <div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500 w-5">${i + 1}.</span>
+      <input class="inp font-semibold" data-l="items" data-i="${i}" data-f="topic" value="${esc(a.topic)}" placeholder="Pokok bahasan" aria-label="Pokok bahasan ${i + 1}" />${tools('items', i, M.items.length)}</div>
+    <textarea class="inp" rows="3" data-l="items" data-i="${i}" data-f="discussion" placeholder="Pembahasan / uraian" aria-label="Pembahasan">${esc(a.discussion)}</textarea>
+    <textarea class="inp" rows="2" data-l="items" data-i="${i}" data-f="decision" placeholder="Keputusan / kesimpulan" aria-label="Keputusan">${esc(a.decision)}</textarea></div>`).join('') : empty('Belum ada pokok bahasan.');
+
+  $('list_actions').innerHTML = M.actions.length ? M.actions.map((a, i) => `<div class="row-box space-y-1.5">
+    <div class="flex items-center gap-1.5"><span class="text-[11px] font-bold text-slate-500 w-5">${i + 1}.</span>
+      <input class="inp" data-l="actions" data-i="${i}" data-f="task" value="${esc(a.task)}" placeholder="Tindakan yang harus dilakukan" aria-label="Tindakan ${i + 1}" />${tools('actions', i, M.actions.length)}</div>
+    <div class="grid grid-cols-3 gap-1.5">
+      <input class="inp" data-l="actions" data-i="${i}" data-f="pic" value="${esc(a.pic)}" placeholder="PIC" aria-label="PIC" />
+      <input class="inp" type="date" data-l="actions" data-i="${i}" data-f="due" value="${esc(a.due)}" aria-label="Tenggat" />
+      <select class="inp" data-l="actions" data-i="${i}" data-f="status" aria-label="Status">${['Open', 'On Progress', 'Done'].map(s => `<option ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    </div></div>`).join('') : empty('Belum ada tindak lanjut.');
+
+  $('list_images').innerHTML = M.images.length ? M.images.map((im, i) => `<div class="row-box flex gap-2 items-start">
+    <img src="${im.src}" alt="" class="w-16 h-16 object-cover rounded border border-slate-200 shrink-0" />
+    <div class="flex-1 space-y-1.5 min-w-0">
+      <input class="inp" data-l="images" data-i="${i}" data-f="caption" value="${esc(im.caption)}" placeholder="Keterangan foto" aria-label="Keterangan foto ${i + 1}" />
+      <select class="inp" data-l="images" data-i="${i}" data-f="size" aria-label="Ukuran foto">${[['third', '1/3 lebar'], ['half', '1/2 lebar'], ['full', 'Lebar penuh']].map(([v, l]) => `<option value="${v}" ${im.size === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    </div>
+    <button type="button" onclick="delImage(${i})" class="row-tools text-red-700 font-bold text-lg leading-none px-1 cursor-pointer" aria-label="Hapus foto">&times;</button></div>`).join('') : empty('Belum ada lampiran.');
+}
+
+/* ---------- lampiran gambar ---------- */
+function compressFile(file, maxDim = 1280, q = 0.72) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error('Gagal membaca file'));
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => rej(new Error('Bukan gambar yang valid'));
+      im.onload = () => {
+        const r = Math.min(1, maxDim / Math.max(im.width, im.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', q));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function handleImages(ev) {
+  const files = [...ev.target.files]; ev.target.value = '';
+  for (const f of files) {
+    if (M.images.length >= MAX_IMAGES) { toast(`Maksimal ${MAX_IMAGES} foto`); break; }
+    if (!/^image\//.test(f.type)) { toast('File harus berupa gambar'); continue; }
+    try { M.images.push({ src: await compressFile(f), caption: '', size: 'half' }); } catch (e) { toast(e.message); }
+  }
+  renderLists(); touch();
+}
+function delImage(i) { M.images.splice(i, 1); renderLists(); touch(); }
+
+/* ---------- tanda tangan ---------- */
+async function sha256(s) {
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  } catch (e) {   // konteks tidak aman (mis. file://): hash cadangan 64 heksa
+    let h = 0x811c9dc5 >>> 0, out = '';
+    for (let r = 0; r < 8; r++) { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i) + r; h = Math.imul(h, 16777619) >>> 0; } out += h.toString(16).padStart(8, '0'); }
+    return out;
+  }
+}
+function sigName(k) { const s = M.sig[k]; return s.name || (k === 'notulis' ? M.minuteTaker : k === 'chair' ? M.chair : '') || ''; }
+async function genHash(k, silent) {
+  const s = M.sig[k], ts = nowStamp();
+  const payload = `GMI-MOM01|DOC:${M.docNo}|TITLE:${M.title}|DATE:${M.date}|SIGNER:${sigName(k)}|ROLE:${s.role}|TS:${ts}`;
+  s.hash = await sha256(payload); s.ts = ts;
+  updateSigUi(k); touch();
+  if (!silent) toast('Cryptograph signature & timestamp diperbarui');
+}
+function setSigMode(k, mode) {
+  M.sig[k].mode = mode;
+  updateSigUi(k);
+  if (mode === 'cryptograph' && !M.sig[k].hash) genHash(k, true); else touch();
+}
+function renderSigForms() {
+  $('sigForms').innerHTML = SIG_ROLES.map((r, n) => `<div class="row-box space-y-2" id="sigCard_${r.k}">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-[11px] font-bold text-slate-800">Kolom ${n + 1}: ${r.title}</span>
+      <select id="sigMode_${r.k}" onchange="setSigMode('${r.k}', this.value)" class="px-2 py-1 text-[11px] font-semibold border border-slate-300 rounded-md bg-slate-50" aria-label="Mode tanda tangan ${r.title}">
+        <option value="empty">Kosongkan Kolom</option><option value="manual">TTD Manual (Kosong)</option>
+        <option value="cryptograph">TTD Digital Cryptograph</option><option value="image">TTD Digital Gambar</option>
+      </select>
+    </div>
+    <div id="sigEmpty_${r.k}" class="hidden text-[11px] text-slate-400 italic">Kolom dikosongkan pada lembar dokumen.</div>
+    <div id="sigFields_${r.k}" class="space-y-2">
+      <div class="grid grid-cols-2 gap-2">
+        <input class="inp" data-s="${r.k}" data-f="name" placeholder="Nama" aria-label="Nama ${r.title}" />
+        <input class="inp" data-s="${r.k}" data-f="role" placeholder="Jabatan" aria-label="Jabatan ${r.title}" />
+      </div>
+      <div id="sigCrypto_${r.k}" class="hidden flex items-center justify-between bg-blue-50/70 border border-blue-200 rounded-md px-2 py-1 text-[10px]">
+        <span id="sigHash_${r.k}" class="font-mono text-blue-900 truncate"></span>
+        <button type="button" onclick="genHash('${r.k}')" class="text-blue-700 font-bold hover:underline shrink-0 ml-2 cursor-pointer">Perbarui Hash</button>
+      </div>
+      <div id="sigDraw_${r.k}" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-md px-2 py-2 space-y-1.5">
+        <div class="text-[10px] text-slate-600">Gambar tanda tangan pada kotak di bawah (mouse / jari / pen).</div>
+        <div class="rounded border border-emerald-300 bg-white overflow-hidden">
+          <canvas id="sigCanvas_${r.k}" width="480" height="180" class="block w-full cursor-crosshair" style="touch-action:none;aspect-ratio:8/3;"></canvas>
+        </div>
+        <div class="flex items-center justify-between">
+          <span id="sigNone_${r.k}" class="text-[10px] text-slate-500">Belum ada tanda tangan</span>
+          <button type="button" id="sigClear_${r.k}" onclick="clearSig('${r.k}')" class="hidden px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50 border border-red-200 rounded-md cursor-pointer">Hapus Tanda Tangan</button>
+        </div>
+      </div>
+    </div></div>`).join('');
+  SIG_ROLES.forEach(r => initPad(r.k));
+}
+function syncSigForms() {
+  SIG_ROLES.forEach(r => {
+    const s = M.sig[r.k];
+    $('sigMode_' + r.k).value = s.mode;
+    document.querySelector(`[data-s="${r.k}"][data-f="name"]`).value = s.name;
+    document.querySelector(`[data-s="${r.k}"][data-f="role"]`).value = s.role;
+    updateSigUi(r.k, true);
+  });
+}
+function updateSigUi(k, redraw) {
+  const s = M.sig[k];
+  $('sigEmpty_' + k).classList.toggle('hidden', s.mode !== 'empty');
+  $('sigFields_' + k).classList.toggle('hidden', s.mode === 'empty');
+  $('sigCrypto_' + k).classList.toggle('hidden', s.mode !== 'cryptograph');
+  $('sigDraw_' + k).classList.toggle('hidden', s.mode !== 'image');
+  $('sigHash_' + k).textContent = s.hash ? `SHA256: ${s.hash.slice(0, 12)}...${s.hash.slice(-8)}` : 'SHA256: belum dibuat';
+  const has = IMG_RE.test(s.img || '');
+  $('sigNone_' + k).classList.toggle('hidden', has);
+  $('sigClear_' + k).classList.toggle('hidden', !has);
+  if (redraw || s.mode === 'image') paintPad(k);
+}
+function paintPad(k) {
+  const c = $('sigCanvas_' + k); if (!c || c._drawing) return;
+  const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+  const img = M.sig[k].img;
+  if (!IMG_RE.test(img || '')) return;
+  const im = new Image();
+  im.onload = () => {
+    if (M.sig[k].img !== img) return;
+    const r = Math.min((c.width - 20) / im.width, (c.height - 20) / im.height, 1), w = im.width * r, h = im.height * r;
+    g.drawImage(im, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  };
+  im.src = img;
+}
+function exportPad(c) {
+  const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+    if (d[(y * c.width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0) return '';
+  const p = 6; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(c.width - 1, x1 + p); y1 = Math.min(c.height - 1, y1 + p);
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+  o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  const out = o.toDataURL('image/png');
+  return out.length <= SIG_MAX_CHARS ? out : '';
+}
+function initPad(k) {
+  const c = $('sigCanvas_' + k), g = c.getContext('2d', { willReadFrequently: true });
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 3.2; g.strokeStyle = '#0b1f4d';
+  let down = false, last = null;
+  const pos = e => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height }; };
+  c.addEventListener('pointerdown', e => {
+    e.preventDefault(); down = true; c._drawing = true; last = pos(e);
+    try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    g.beginPath(); g.arc(last.x, last.y, g.lineWidth / 2, 0, Math.PI * 2); g.fillStyle = '#0b1f4d'; g.fill();
+  });
+  c.addEventListener('pointermove', e => {
+    if (!down) return; e.preventDefault();
+    const p = pos(e); g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(p.x, p.y); g.stroke(); last = p;
+  });
+  const end = () => {
+    if (!down) return; down = false; last = null; c._drawing = false;
+    M.sig[k].img = exportPad(c); updateSigUi(k); touch();
+    if (!M.sig[k].img) toast('Tanda tangan terlalu besar/kosong, coba lagi dengan goresan lebih sederhana');
+  };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+}
+function clearSig(k) { M.sig[k].img = ''; const c = $('sigCanvas_' + k); c.getContext('2d').clearRect(0, 0, c.width, c.height); updateSigUi(k); touch(); }
+
+const qrCache = {};
+function qrDataUrl(text) {
+  if (qrCache[text] !== undefined) return qrCache[text];
+  let url = '';
+  try {
+    if (typeof QRCode !== 'undefined') {
+      const div = document.createElement('div');
+      new QRCode(div, { text, width: 76, height: 76, colorDark: '#0f2c8c', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+      const cv = div.querySelector('canvas'), im = div.querySelector('img');
+      url = (cv && cv.toDataURL && cv.toDataURL()) || (im && im.src) || '';
+    }
+  } catch (e) { url = ''; }
+  return (qrCache[text] = url);
+}
+function sigBoxHtml(k) {
+  const s = M.sig[k];
+  if (s.mode === 'image' && IMG_RE.test(s.img || '')) return `<img src="${s.img}" alt="Tanda tangan" style="max-height:50px;max-width:100%;object-fit:contain;display:block;" />`;
+  if (s.mode === 'cryptograph') {
+    const hash = s.hash || '0'.repeat(64), ts = s.ts || '-', short = `${hash.slice(0, 12)}...${hash.slice(-8)}`;
+    const qr = qrDataUrl(`GMI-VERIFIED|${sigName(k) || 'SIGNER'}|${hash.slice(0, 24)}|${ts}`);
+    return `<div style="display:flex;align-items:center;gap:6px;border:1px solid #0f2c8c;background:#f8fafc;border-radius:4px;padding:3px 5px;width:100%;text-align:left;">
+      ${qr ? `<img src="${qr}" alt="" style="width:38px;height:38px;flex-shrink:0;" />` : '<div style="width:38px;height:38px;flex-shrink:0;"></div>'}
+      <div style="overflow:hidden;line-height:1.15;"><div style="font-size:6pt;font-weight:800;color:#0f2c8c;letter-spacing:.02em;">DIGITALLY SIGNED</div>
+      <div style="font-size:5.5pt;font-family:'Roboto Mono',monospace;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${short}</div>
+      <div style="font-size:5.3pt;color:#475569;">${esc(ts)}</div></div></div>`;
+  }
+  return '';
+}
+
+/* ---------- pratinjau dokumen ---------- */
+const schedRender = debounce(renderDoc, 60);
+function logoHtml() {
+  if (IMG_RE.test(KOP.logo || '')) return `<img src="${KOP.logo}" alt="Logo" style="height:40px;max-width:110px;object-fit:contain;display:block;" />`;
+  return `<svg width="86" height="32" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo GMI"><path d="M97 6H54C24 6 5 23 5 48C5 73 24 90 54 90H97V41H47V54H81V76H55C33 76 21 65 21 48C21 31 33 20 55 20H97V6Z" fill="#0F2C8C"/><path d="M98 6H128L165 65L173 6H203L227 90H208L190 25L181 90H163L122 25L141 90H122L98 6Z" fill="#0F2C8C"/><path d="M227 6H246V90H227V6Z" fill="#0F2C8C"/></svg>`;
+}
+const L = (id, en) => `<span class="label-id">${id}</span><span class="label-en">${en}</span>`;
+const lblCell = (id, en) => `<td style="background:#f8fafc;">${L(id, en)}</td>`;
+const banner = (id, en, cols) => `<tr><td colspan="${cols}" class="section-banner"><span style="font-size:8.5pt;letter-spacing:.03em;">${id}</span> <span style="font-size:7pt;font-style:italic;font-weight:600;">/ ${en}</span></td></tr>`;
+
+function renderDoc() {
+  if (!M) return;
+  const timeTxt = M.start || M.end ? `${esc(M.start || '--:--')} – ${esc(M.end || '--:--')} WIB` : '';
+  const A = M.attendees.filter(a => a.name || a.org || a.role);
+  const present = A.filter(a => a.status === 'Hadir').length;
+  const agenda = M.agenda.map(s => s.trim()).filter(Boolean);
+  const items = M.items.filter(i => i.topic || i.discussion || i.decision);
+  const acts = M.actions.filter(a => a.task || a.pic || a.due);
+  const th = (id, en) => `<th class="th-cell">${L(id, en)}</th>`;
+  const sigCols = SIG_ROLES.map(r => {
+    const s = M.sig[r.k];
+    const hidden = s.mode === 'empty';
+    return `<td style="width:33.33%;text-align:center;vertical-align:top;padding:5px 7px;">
+      <div style="font-size:8pt;font-weight:700;">${r.title}</div><div style="font-size:6.8pt;font-style:italic;color:#333;margin-bottom:3px;">${r.en}</div>
+      <div style="min-height:52px;display:flex;align-items:center;justify-content:center;margin-bottom:3px;">${hidden ? '' : sigBoxHtml(r.k)}</div>
+      <div style="${hidden ? '' : 'border-top:1px solid #000;'}padding-top:2px;">
+        <div style="font-size:8.8pt;font-weight:700;min-height:14px;">${hidden ? '&nbsp;' : esc(sigName(r.k)) || '&nbsp;'}</div>
+        <div style="font-size:7.5pt;color:#222;min-height:12px;">${hidden ? '&nbsp;' : esc(s.role) || '&nbsp;'}</div></div></td>`;
+  }).join('');
+
+  const imgW = { third: '32%', half: '49%', full: '100%' };
+  const html = `
+  <table class="doc-table doc-table-thick">
+    <colgroup><col style="width:24%"><col style="width:26%"><col style="width:24%"><col style="width:26%"></colgroup>
+    <tr>
+      <td colspan="2" style="padding:8px 10px;vertical-align:middle;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="flex-shrink:0;">${logoHtml()}</div>
+          <div><div style="font-size:11.5pt;font-weight:800;letter-spacing:.01em;line-height:1.2;">${esc(KOP.compName)}</div>
+          <div style="font-size:7.2pt;font-weight:600;color:#334155;margin-top:2px;">Industrial Automation &amp; Engineering Service</div></div>
+        </div>
+      </td>
+      <td colspan="2" style="padding:7px 10px;vertical-align:middle;">
+        <div style="font-size:8pt;line-height:1.38;color:#111827;">
+          <div class="pre">${esc(KOP.compAddress)}</div>
+          <div style="margin-top:3px;padding-top:3px;border-top:1px dashed #94a3b8;font-weight:700;font-size:8pt;color:#000;">${esc(KOP.compPhone)}</div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" style="padding:7px 10px;vertical-align:middle;">
+        <div style="font-size:13pt;font-weight:800;letter-spacing:.02em;line-height:1.2;">MINUTE OF MEETING</div>
+        <div style="font-size:8.5pt;font-style:italic;font-weight:700;color:#222;line-height:1.2;">NOTULEN RAPAT</div>
+      </td>
+      <td colspan="2" style="padding:7px 10px;vertical-align:middle;">
+        <div style="font-size:9.5pt;font-weight:700;font-family:'Roboto Mono',monospace;">No. : [${esc(M.docNo)}]</div>
+        <div style="font-size:8pt;font-weight:600;font-family:'Roboto Mono',monospace;margin-top:2px;">Rev. : ${esc(M.revision)}</div>
+      </td>
+    </tr>
+  </table>
+
+  <table class="doc-table">
+    <colgroup><col style="width:19%"><col style="width:31%"><col style="width:19%"><col style="width:31%"></colgroup>
+    <tr>${lblCell('JUDUL / TOPIK RAPAT', 'MEETING TITLE')}<td colspan="3" style="font-size:9.5pt;font-weight:700;vertical-align:middle;">${esc(M.title)}</td></tr>
+    <tr>${lblCell('JENIS RAPAT', 'MEETING TYPE')}<td style="vertical-align:middle;">${esc(M.type)}</td>
+        ${lblCell('CUSTOMER / PROYEK', 'CUSTOMER / PROJECT')}<td style="vertical-align:middle;">${esc(M.customer)}${M.projectNo ? `<div style="font-family:'Roboto Mono',monospace;font-size:8pt;font-weight:700;">${esc(M.projectNo)}</div>` : ''}</td></tr>
+    <tr>${lblCell('TANGGAL', 'DATE')}<td style="vertical-align:middle;">${esc(fmtDate(M.date))}</td>
+        ${lblCell('WAKTU', 'TIME')}<td style="vertical-align:middle;">${timeTxt}</td></tr>
+    <tr>${lblCell('TEMPAT / MEDIA', 'VENUE / MEDIA')}<td colspan="3" style="vertical-align:middle;">${esc(M.venue)}</td></tr>
+    <tr>${lblCell('PIMPINAN RAPAT', 'CHAIRPERSON')}<td style="vertical-align:middle;">${esc(M.chair)}</td>
+        ${lblCell('NOTULIS', 'MINUTE TAKER')}<td style="vertical-align:middle;">${esc(M.minuteTaker)}</td></tr>
+  </table>
+
+  <table class="doc-table">
+    <colgroup><col style="width:6%"><col style="width:32%"><col style="width:28%"><col style="width:20%"><col style="width:14%"></colgroup>
+    <thead>${banner('PESERTA RAPAT', 'ATTENDEES', 5)}<tr>${th('NO', 'NO.')}${th('NAMA', 'NAME')}${th('PERUSAHAAN / DEPT.', 'COMPANY / DEPT.')}${th('JABATAN', 'POSITION')}${th('KEHADIRAN', 'ATTENDANCE')}</tr></thead>
+    ${A.length ? A.map((a, i) => `<tr><td style="text-align:center;">${i + 1}</td><td style="font-weight:600;">${esc(a.name)}</td><td>${esc(a.org)}</td><td>${esc(a.role)}</td><td style="text-align:center;font-weight:700;">${esc(a.status)}</td></tr>`).join('')
+      + `<tr><td colspan="5" style="font-size:7.5pt;text-align:right;color:#333;">Hadir / Present: <b>${present}</b> dari / of <b>${A.length}</b></td></tr>`
+      : '<tr><td colspan="5" style="text-align:center;color:#666;">-</td></tr>'}
+  </table>
+
+  <table class="doc-table">
+    <thead>${banner('AGENDA RAPAT', 'MEETING AGENDA', 1)}</thead>
+    <tr><td style="padding:5px 9px;">${agenda.length ? `<ol style="margin:0;padding-left:18px;list-style:decimal;">${agenda.map(a => `<li class="pre" style="padding:1px 0;display:list-item;">${esc(a)}</li>`).join('')}</ol>` : '<span style="color:#666;">-</span>'}</td></tr>
+  </table>
+
+  <table class="doc-table">
+    <colgroup><col style="width:5%"><col style="width:22%"><col style="width:43%"><col style="width:30%"></colgroup>
+    <thead>${banner('PEMBAHASAN &amp; KEPUTUSAN', 'DISCUSSION &amp; DECISIONS', 4)}<tr>${th('NO', 'NO.')}${th('POKOK BAHASAN', 'TOPIC')}${th('PEMBAHASAN', 'DISCUSSION')}${th('KEPUTUSAN', 'DECISION')}</tr></thead>
+    ${items.length ? items.map((it, i) => `<tr><td style="text-align:center;">${i + 1}</td><td class="pre" style="font-weight:700;">${esc(it.topic)}</td><td class="pre">${esc(it.discussion)}</td><td class="pre">${esc(it.decision)}</td></tr>`).join('')
+      : '<tr><td colspan="4" style="text-align:center;color:#666;">-</td></tr>'}
+  </table>
+
+  <table class="doc-table">
+    <colgroup><col style="width:5%"><col style="width:41%"><col style="width:18%"><col style="width:16%"><col style="width:20%"></colgroup>
+    <thead>${banner('TINDAK LANJUT', 'ACTION ITEMS', 5)}<tr>${th('NO', 'NO.')}${th('TINDAKAN', 'ACTION')}${th('PIC', 'PIC')}${th('TENGGAT', 'DUE DATE')}${th('STATUS', 'STATUS')}</tr></thead>
+    ${acts.length ? acts.map((a, i) => `<tr><td style="text-align:center;">${i + 1}</td><td class="pre">${esc(a.task)}</td><td>${esc(a.pic)}</td><td style="text-align:center;">${esc(fmtShort(a.due))}</td><td style="text-align:center;font-weight:700;">${esc(a.status)}</td></tr>`).join('')
+      : '<tr><td colspan="5" style="text-align:center;color:#666;">-</td></tr>'}
+  </table>
+
+  ${(M.notes.trim() || M.nextDate || M.nextNote) ? `<table class="doc-table">
+    <colgroup><col style="width:19%"><col style="width:81%"></colgroup>
+    ${M.notes.trim() ? `<tr>${lblCell('CATATAN', 'NOTES')}<td class="pre">${esc(M.notes)}</td></tr>` : ''}
+    ${(M.nextDate || M.nextNote) ? `<tr>${lblCell('RAPAT BERIKUTNYA', 'NEXT MEETING')}<td>${esc([fmtDate(M.nextDate), M.nextNote].filter(Boolean).join(' — '))}</td></tr>` : ''}
+  </table>` : ''}
+
+  ${M.images.length ? `<table class="doc-table"><thead>${banner('LAMPIRAN', 'ATTACHMENTS', 1)}</thead>
+    <tr><td style="padding:6px;"><div style="display:flex;flex-wrap:wrap;gap:6px;">${M.images.map(im => `<figure style="margin:0;width:${imgW[im.size] || '49%'};break-inside:avoid;">
+      <img src="${im.src}" alt="${esc(im.caption)}" style="width:100%;display:block;border:1px solid #999;" />${im.caption ? `<figcaption style="font-size:7.5pt;text-align:center;margin-top:2px;">${esc(im.caption)}</figcaption>` : ''}</figure>`).join('')}</div></td></tr></table>` : ''}
+
+  <div class="nowrap-sig">
+  <table class="doc-table">
+    <colgroup><col style="width:33.33%"><col style="width:33.33%"><col style="width:33.34%"></colgroup>
+    <thead>${banner('PERSETUJUAN', 'APPROVAL', 3)}</thead>
+    <tr>${sigCols}</tr>
+    <tr><td colspan="3" style="padding:3px 7px;font-size:7.5pt;color:#222;">
+      <span style="float:left;">Dibuat di / Created at: <b>${esc(M.location)}</b></span><span style="float:right;">Waktu / Timestamp: <b>${esc(M.timestamp)}</b></span></td></tr>
+  </table>
+  <div style="display:flex;justify-content:space-between;font-size:7pt;color:#444;margin-top:3px;"><span>Form No. : MOM-01</span><span>${esc(M.docNo)}</span></div>
+  </div>`;
+  $('momDoc').innerHTML = html;
+  const pages = Math.max(1, Math.ceil($('momDoc').scrollHeight / 1040));
+  $('pageBadge').textContent = `≈ ${pages} Halaman`;
+  applyZoom();
+}
+
+/* ---------- zoom ---------- */
+let zoom = 1;
+function applyZoom() {
+  const w = $('zoomWrap'), box = $('zoomBox');
+  w.style.transform = zoom === 1 ? '' : `scale(${zoom})`;
+  box.style.height = $('momDoc').offsetHeight ? Math.ceil($('momDoc').offsetHeight * zoom) + 'px' : '';
+  box.style.width = $('momDoc').offsetWidth ? Math.ceil($('momDoc').offsetWidth * zoom) + 'px' : '';
+  $('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+}
+function zoomBy(d) { zoom = Math.min(1.3, Math.max(0.45, +(zoom + d).toFixed(2))); applyZoom(); }
+function fitPreview() {
+  const p = $('previewPanel'); if (!p || p.offsetParent === null) return;
+  const avail = p.clientWidth - 48;
+  zoom = avail > 0 && avail < 794 ? +(avail / 794).toFixed(2) : 1; applyZoom();
+}
+window.addEventListener('resize', fitPreview);
+function switchMobileTab(tab) {
+  const f = $('formPanel'), p = $('previewPanel');
+  const on = 'flex-1 py-2.5 text-xs font-bold text-blue-700 border-b-2 border-blue-700 bg-blue-50/50', off = 'flex-1 py-2.5 text-xs font-semibold text-slate-600 border-b-2 border-transparent';
+  if (tab === 'form') { f.classList.remove('hidden'); p.classList.add('hidden'); $('tabFormBtn').className = on; $('tabPreviewBtn').className = off; }
+  else { f.classList.add('hidden'); p.classList.remove('hidden'); $('tabPreviewBtn').className = on; $('tabFormBtn').className = off; renderDoc(); fitPreview(); }
+}
+function layoutForViewport() {
+  const big = window.matchMedia('(min-width:1024px)').matches;
+  $('workspace').className = 'flex-1 overflow-hidden ' + (big ? 'flex' : 'block');
+  $('mobileTabs').classList.toggle('hidden', big); $('mobileTabs').classList.toggle('flex', !big);
+  if (big) { $('formPanel').classList.remove('hidden'); $('previewPanel').classList.remove('hidden'); $('previewPanel').classList.add('lg:block'); }
+  else { $('formPanel').classList.add('h-full'); }
+}
+window.addEventListener('resize', debounce(() => { const wasBig = $('workspace').classList.contains('flex'); layoutForViewport(); if (wasBig !== $('workspace').classList.contains('flex')) switchMobileTab('form'); }, 150));
+
+/* ---------- dokumen: baru / muat ---------- */
+function loadIntoUi(doc, quiet) {
+  M = doc; dirty = false;
+  fillScalars(); renderLists(); syncSigForms(); renderDoc(); setBadge();
+  if (!quiet) saveDraft();
+}
+function newDoc() {
+  if (dirty && !confirm('Ada perubahan yang belum disimpan. Mulai dokumen baru dan buang perubahan ini?')) return;
+  loadIntoUi(blankDoc()); toast('Dokumen baru dibuat');
+}
+function refreshTimestamp() { M.timestamp = nowStamp(); $('f_timestamp').value = M.timestamp; touch(); toast('Timestamp diperbarui'); }
+
+/* ---------- simpan & daftar ---------- */
+async function saveCloud() {
+  if (saving) return;
+  if (!M.title.trim()) { toast('Isi judul / topik rapat dulu'); $('f_title').focus(); return; }
+  saving = true; $('btnSave').disabled = true; setBadge();
+  try {
+    const res = await api({ action: 'mom_save', id: M.id || '', docNo: M.docNo, title: M.title, customer: M.customer, meetingDate: M.date, dataJson: JSON.stringify(M) });
+    if (!res || !res.ok) { toast((res && res.message) || 'Gagal menyimpan'); }
+    else { M.id = res.id; dirty = false; saveDraft(); toast(res.message || 'Tersimpan'); }
+  } catch (e) {
+    toast('Tidak dapat terhubung ke server. Draf tetap tersimpan di perangkat ini.');
+  }
+  saving = false; $('btnSave').disabled = false; setBadge();
+}
+
+let listData = [];
+async function openList() {
+  $('listModal').classList.remove('hidden'); $('listModal').classList.add('flex');
+  $('listBody').innerHTML = '<div class="text-center text-xs text-slate-500 py-8">Memuat…</div>';
+  $('listMineWrap').classList.toggle('hidden', !(ME && ME.isAdmin)); $('listMineWrap').classList.toggle('flex', !!(ME && ME.isAdmin));
+  try {
+    const res = await api({ action: 'mom_list', mine: $('listMine').checked });
+    if (!res || !res.ok) { $('listBody').innerHTML = `<div class="text-center text-xs text-red-600 py-8">${esc((res && res.message) || 'Gagal memuat daftar')}${res && /tidak dikenali/i.test(res.message || '') ? '<br>Pastikan Meeting.gs sudah dipasang & di-deploy (New version).' : ''}</div>`; return; }
+    listData = res.items || []; renderList();
+  } catch (e) { $('listBody').innerHTML = '<div class="text-center text-xs text-red-600 py-8">Tidak dapat terhubung ke server.</div>'; }
+}
+function closeList() { $('listModal').classList.add('hidden'); $('listModal').classList.remove('flex'); }
+function renderList() {
+  const q = $('listSearch').value.trim().toLowerCase();
+  const list = listData.filter(r => !q || [r.docNo, r.title, r.customer].join(' ').toLowerCase().includes(q));
+  $('listBody').innerHTML = list.length ? list.map(r => `<div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-start justify-between gap-2 ${r.id === M.id ? 'bg-blue-50 border-blue-300' : 'bg-white'}">
+    <div class="min-w-0">
+      <div class="text-[11px] font-mono font-bold text-blue-800">${esc(r.docNo) || '-'}</div>
+      <div class="text-sm font-bold text-slate-900 break-words">${esc(r.title) || '(tanpa judul)'}</div>
+      <div class="text-[11px] text-slate-600">${esc(r.customer)}${r.customer && r.meetingDate ? ' • ' : ''}${esc(fmtShort(r.meetingDate))}</div>
+      <div class="text-[10px] text-slate-400 mt-0.5">${ME && ME.isAdmin ? esc(r.ownerName) + ' • ' : ''}Diubah ${esc(r.updatedAt)}</div>
+    </div>
+    <div class="flex gap-1.5"><button type="button" onclick="openDoc('${esc(r.id)}')" class="px-3 py-1.5 text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer">Buka</button>
+    <button type="button" onclick="deleteDoc('${esc(r.id)}')" class="px-3 py-1.5 text-[11px] font-bold bg-white hover:bg-red-50 text-red-700 border border-red-300 rounded-lg cursor-pointer">Hapus</button></div></div>`).join('')
+    : '<div class="text-center text-xs text-slate-500 py-8">Belum ada notulen tersimpan.</div>';
+}
+async function openDoc(id) {
+  if (dirty && id !== M.id && !confirm('Ada perubahan yang belum disimpan. Buka notulen lain dan buang perubahan ini?')) return;
+  try {
+    const res = await api({ action: 'mom_get', id });
+    if (!res || !res.ok) { toast((res && res.message) || 'Gagal membuka notulen'); return; }
+    const doc = normalize(JSON.parse(res.dataJson)); doc.id = res.item.id;
+    loadIntoUi(doc); closeList(); toast('Notulen dibuka');
+  } catch (e) { toast('Gagal membuka notulen'); }
+}
+async function deleteDoc(id) {
+  if (!confirm('Hapus notulen ini dari database? Tindakan ini tidak dapat dibatalkan.')) return;
+  try {
+    const res = await api({ action: 'mom_delete', id });
+    if (!res || !res.ok) { toast((res && res.message) || 'Gagal menghapus'); return; }
+    listData = listData.filter(r => r.id !== id); renderList();
+    if (M.id === id) { M.id = ''; dirty = true; setBadge(); }
+    toast('Notulen dihapus');
+  } catch (e) { toast('Gagal menghapus'); }
+}
+
+/* ---------- kop resmi ---------- */
+async function loadKop() {
+  try { const c = JSON.parse(localStorage.getItem(KOP_KEY) || 'null'); if (c && c.compName) KOP = { ...DEFAULT_KOP, ...c }; } catch (e) {}
+  try {
+    const res = await api({ action: 'get_kop' });
+    if (res && res.ok && res.kop) {
+      KOP = { compName: res.kop.compName || DEFAULT_KOP.compName, compAddress: res.kop.compAddress || DEFAULT_KOP.compAddress, compPhone: res.kop.compPhone || DEFAULT_KOP.compPhone, logo: res.kop.logo || '' };
+      try { localStorage.setItem(KOP_KEY, JSON.stringify(KOP)); } catch (e) {}
+      $('kopStatus').textContent = 'Kop resmi dimuat';
+    } else $('kopStatus').textContent = 'Kop bawaan';
+  } catch (e) { $('kopStatus').textContent = 'Kop (offline)'; }
+  renderDoc();
+}
+
+/* ---------- init ---------- */
+function showOnly(ok) {
+  $('loadingBox').classList.add('hidden');
+  $('needLogin').classList.toggle('hidden', ok); $('needLogin').classList.toggle('flex', !ok);
+  $('appHeader').classList.toggle('hidden', !ok); $('appHeader').classList.toggle('flex', ok);
+  $('workspace').classList.toggle('hidden', !ok);
+}
+async function init() {
+  const s = getSession();
+  if (!s) { showOnly(false); return; }
+  try {
+    const res = await api({ action: 'whoami' });
+    if (!res || !res.ok || !res.user) { showOnly(false); return; }
+    ME = res.user;
+    try { localStorage.setItem(PORTAL_SESSION_KEY, JSON.stringify({ ...s, name: ME.name, role: ME.role, email: ME.email, isAdmin: !!ME.isAdmin, lastActiveAt: Date.now() })); } catch (e) {}
+  } catch (e) {
+    ME = { name: s.name, role: s.role, email: s.email, isAdmin: !!s.isAdmin };   // offline: pakai sesi tersimpan
+  }
+  $('userChip').textContent = ME.name || ''; $('userChip').classList.toggle('hidden', !ME.name);
+  showOnly(true);
+  renderSigForms();
+  layoutForViewport();
+  loadIntoUi(loadDraft() || blankDoc(), true);
+  if (M.id === '' && !dirty) setBadge();
+  fitPreview();
+  loadKop();
+}
+init();
+window.addEventListener('beforeprint', renderDoc);
+</script>
+</body>
+</html>
