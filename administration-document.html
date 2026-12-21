@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Administration Document - PT. Global Mega Indonesia</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="application-name" content="GMI Administration Document" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="GMI AdminDoc" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .doc-tab { position: relative; transition: background-color .15s, color .15s; }
+    .doc-tab[aria-selected="true"] { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+    .doc-tab[aria-selected="false"] { color: #cbd5e1; }
+    .doc-tab[aria-selected="false"]:hover { background: rgba(51,65,85,.9); color: #fff; }
+    .doc-tab:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    .frame-wrap iframe { border: 0; width: 100%; height: 100%; background: #f1f5f9; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 flex flex-col overflow-hidden" style="height:100dvh">
+
+  <!-- BAR ATAS APLIKASI: Beranda + judul + pemilih dokumen -->
+  <div class="bg-slate-950 text-white px-3 sm:px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-2 shrink-0 z-40 border-b border-slate-800">
+    <a href="index.html" title="Kembali ke Beranda GMI Portal"
+       class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 rounded-lg transition no-underline">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"></path></svg>
+      <span class="hidden sm:inline">Beranda</span>
+    </a>
+
+    <div class="bg-white px-2.5 py-1 rounded-lg shadow flex items-center justify-center">
+      <svg width="56" height="21" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo GMI">
+        <path d="M97 6H54C24 6 5 23 5 48C5 73 24 90 54 90H97V41H47V54H81V76H55C33 76 21 65 21 48C21 31 33 20 55 20H97V6Z" fill="#0F2C8C"/>
+        <path d="M98 6H128L165 65L173 6H203L227 90H208L190 25L181 90H163L122 25L141 90H122L98 6Z" fill="#0F2C8C"/>
+        <path d="M227 6H246V90H227V6Z" fill="#0F2C8C"/>
+      </svg>
+    </div>
+
+    <div class="min-w-0">
+      <h1 class="text-sm sm:text-base font-bold leading-tight">Administration Document</h1>
+      <p class="text-[11px] text-slate-400 hidden sm:block">PT. Global Mega Indonesia — Laporan &amp; Notulen</p>
+    </div>
+
+    <!-- Pemilih dokumen -->
+    <div role="tablist" aria-label="Jenis dokumen" class="ml-auto flex items-center gap-1 bg-slate-800/80 border border-slate-700 rounded-xl p-1 max-w-full">
+      <button type="button" role="tab" id="tab-laporan" data-tab="laporan" aria-selected="true" aria-controls="panel-laporan"
+              class="doc-tab flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer whitespace-nowrap">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        <span>Laporan Inspeksi</span><span class="hidden md:inline font-medium opacity-60">· LPM-01</span>
+      </button>
+      <button type="button" role="tab" id="tab-meeting" data-tab="meeting" aria-selected="false" aria-controls="panel-meeting"
+              class="doc-tab flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer whitespace-nowrap">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4.13a4 4 0 11-8 0 4 4 0 018 0zm6 0a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        <span>Minute of Meeting</span><span class="hidden md:inline font-medium opacity-60">· MOM-01</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ISI: setiap dokumen dimuat sekali lalu dipertahankan agar draf tidak hilang saat berpindah tab -->
+  <main class="flex-1 min-h-0 relative">
+    <section id="panel-laporan" role="tabpanel" aria-labelledby="tab-laporan" class="frame-wrap absolute inset-0">
+      <iframe id="frame-laporan" title="Generator Laporan Inspeksi Mesin" data-src="laporan.html?embed=1"
+              allow="camera; geolocation; clipboard-write; fullscreen"></iframe>
+    </section>
+    <section id="panel-meeting" role="tabpanel" aria-labelledby="tab-meeting" class="frame-wrap absolute inset-0 hidden">
+      <iframe id="frame-meeting" title="Minute of Meeting" data-src="meeting.html?embed=1"
+              allow="camera; geolocation; clipboard-write; fullscreen"></iframe>
+    </section>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var TABS = ['laporan', 'meeting'];
+  var LAST_KEY = 'gmi_admindoc_tab_v1';
+
+  function readLast() { try { return localStorage.getItem(LAST_KEY); } catch (e) { return null; } }
+  function saveLast(t) { try { localStorage.setItem(LAST_KEY, t); } catch (e) {} }
+
+  // Tab awal: ?tab= atau #tab  >  tab terakhir dipakai  >  laporan
+  function initialTab() {
+    var q = new URLSearchParams(location.search).get('tab') || location.hash.replace('#', '');
+    if (TABS.indexOf(q) > -1) return q;
+    var last = readLast();
+    return TABS.indexOf(last) > -1 ? last : 'laporan';
+  }
+
+  function show(tab, push) {
+    TABS.forEach(function (t) {
+      var on = t === tab;
+      document.getElementById('panel-' + t).classList.toggle('hidden', !on);
+      var btn = document.getElementById('tab-' + t);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      var f = document.getElementById('frame-' + t);
+      if (on && !f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));   // muat saat pertama dibuka
+    });
+    document.title = (tab === 'meeting' ? 'Minute of Meeting' : 'Laporan Inspeksi') + ' · Administration Document - PT. Global Mega Indonesia';
+    saveLast(tab);
+    if (push) { try { history.replaceState(null, '', '?tab=' + tab); } catch (e) {} }
+  }
+
+  TABS.forEach(function (t) {
+    document.getElementById('tab-' + t).addEventListener('click', function () { show(t, true); });
+  });
+  // Navigasi keyboard (panah kiri/kanan) pada daftar tab
+  document.querySelector('[role="tablist"]').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var cur = TABS.findIndex(function (t) { return document.getElementById('tab-' + t).getAttribute('aria-selected') === 'true'; });
+    var next = TABS[(cur + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+    show(next, true);
+    document.getElementById('tab-' + next).focus();
+  });
+
+  show(initialTab(), false);
+})();
+</script>
+</body>
+</html>
