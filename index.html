@@ -608,13 +608,13 @@ const APP_SESSION_KEYS = { laporan: 'gmi_active_session_v2', absensi: 'gmi_absen
     const APPS = [
       {
         id: 'laporan',
-        name: 'Generator Laporan',
-        desc: 'Buat, simpan, dan cetak Laporan Inspeksi Mesin (Form LPM-01) lengkap dengan foto, tanda tangan, dan kop resmi perusahaan.',
-        href: 'laporan.html',
+        name: 'Administration Document',
+        desc: 'Satu tempat untuk dokumen administrasi: Laporan Inspeksi Mesin (Form LPM-01) dan Notulen Rapat / Minute of Meeting (Form MOM-01), lengkap dengan foto, tanda tangan digital, dan kop resmi perusahaan.',
+        href: 'administration-document.html',
         icon: 'document',
         color: 'blue',
         status: 'active',
-        tag: 'Form LPM-01',
+        tag: 'LPM-01 · MOM-01',
         sessionKey: APP_SESSION_KEYS.laporan
       },
       {
@@ -638,16 +638,6 @@ const APP_SESSION_KEYS = { laporan: 'gmi_active_session_v2', absensi: 'gmi_absen
         status: 'active',
         tag: 'Order & Stok',
         sessionKey: APP_SESSION_KEYS.shop
-      },
-      {
-        id: 'meeting',
-        name: 'Minute of Meeting',
-        desc: 'Buat notulen rapat (Form MOM-01): peserta, agenda, keputusan, tindak lanjut, lampiran foto, dan tanda tangan digital. Simpan ke database lalu cetak/PDF.',
-        href: 'meeting.html',
-        icon: 'users',
-        color: 'rose',
-        status: 'active',
-        tag: 'Form MOM-01'
       },
       {
         id: 'electrical',
@@ -908,7 +898,7 @@ const APP_SESSION_KEYS = { laporan: 'gmi_active_session_v2', absensi: 'gmi_absen
         const f = d && d.fields;
         if (f && !d.reportId && ['in_customer', 'in_machineName', 'in_reason', 'in_actionText'].some(k => String(f[k] || '').trim())) {
           const bits = [String(f.in_customer || '').trim(), String(f.in_machineName || '').trim()].filter(Boolean).join(' • ');
-          list.push({ id: 'lap:draft', tone: 'amber', icon: '📝', title: 'Laporan belum selesai diedit', msg: (bits ? bits + ' — ' : '') + 'draf belum disimpan ke database.', href: 'laporan.html', app: 'laporan', cta: 'Lanjutkan Laporan' });
+          list.push({ id: 'lap:draft', tone: 'amber', icon: '📝', title: 'Laporan belum selesai diedit', msg: (bits ? bits + ' — ' : '') + 'draf belum disimpan ke database.', href: 'administration-document.html?tab=laporan', app: 'laporan', cta: 'Lanjutkan Laporan' });
         }
       } catch (e) {}
       return list;
