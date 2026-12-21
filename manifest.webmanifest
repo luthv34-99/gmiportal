@@ -2,7 +2,7 @@
   "id": "./",
   "name": "GMI Portal - PT. Global Mega Indonesia",
   "short_name": "GMI Portal",
-  "description": "Portal aplikasi PT. Global Mega Indonesia: Generator Laporan Inspeksi Mesin dan aplikasi lainnya.",
+  "description": "Portal aplikasi PT. Global Mega Indonesia: Administration Document (Laporan Inspeksi Mesin & Minute of Meeting) dan aplikasi lainnya.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
