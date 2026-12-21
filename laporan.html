@@ -7,6 +7,12 @@
 
   <!-- Mode aplikasi (Add to Home Screen): tanpa address bar, ikon logo GMI -->
   <link rel="manifest" href="manifest.webmanifest" />
+  <!-- Mode tertanam: dipakai saat halaman ini dibuka di dalam aplikasi Administration Document (?embed=1) -->
+  <script>if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('embed');</script>
+  <style>
+    html.embed header > div:first-child { display: none !important; }   /* Beranda + logo + judul sudah ada di bar Administration Document */
+    html.embed header { justify-content: flex-end; }
+  </style>
   <meta name="theme-color" content="#0f172a" />
   <meta name="application-name" content="GMI Laporan" />
   <meta name="mobile-web-app-capable" content="yes" />
