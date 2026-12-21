@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Minute of Meeting - PT. Global Mega Indonesia</title>
   <link rel="manifest" href="manifest.webmanifest" />
+  <!-- Mode tertanam: dipakai saat halaman ini dibuka di dalam aplikasi Administration Document (?embed=1) -->
+  <script>if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('embed');</script>
+  <style>
+    html.embed header > div:first-child { display: none !important; }   /* Beranda + logo + judul sudah ada di bar Administration Document */
+    html.embed header { justify-content: flex-end; }
+  </style>
   <meta name="theme-color" content="#0f172a" />
   <meta name="application-name" content="GMI Minute of Meeting" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -94,8 +100,8 @@
   <div id="needLogin" class="no-print hidden h-screen items-center justify-center p-4">
     <div class="max-w-sm bg-white text-slate-800 rounded-2xl p-6 text-center space-y-3 shadow-xl border border-slate-200">
       <h2 class="text-lg font-extrabold">Silakan masuk dulu</h2>
-      <p class="text-xs text-slate-500">Masuk lewat Beranda GMI Portal, lalu buka aplikasi Minute of Meeting.</p>
-      <a href="index.html" class="inline-block px-4 py-2 text-xs font-bold bg-blue-600 text-white rounded-lg no-underline">Ke Beranda</a>
+      <p class="text-xs text-slate-500">Masuk lewat Beranda GMI Portal, lalu buka aplikasi Administration Document.</p>
+      <a href="index.html" target="_top" class="inline-block px-4 py-2 text-xs font-bold bg-blue-600 text-white rounded-lg no-underline">Ke Beranda</a>
     </div>
   </div>
 
