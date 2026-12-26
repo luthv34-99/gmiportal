@@ -31,6 +31,36 @@
     .lp-in { width:100%; padding:.5rem 1rem; background:#d9d9d9; border:1px solid #3a3a3a; border-radius:9999px; font-size:14px; color:#111; outline:none; }
     .lp-in2 { width:100%; padding:.6rem .9rem; background:#e8eeff; border:1px solid #c3cdf2; border-radius:.75rem; font-size:14px; color:#111; outline:none; }
     .lp-in:focus, .lp-in2:focus { box-shadow:0 0 0 3px rgba(37,99,235,.45); }
+    /* ---- Login "liquid" (kartu terbelah, panel biru cair berpindah sisi saat Masuk <-> Daftar) ---- */
+    .lq-card { position:relative; max-width:56rem; margin:0 auto; height:min(41rem, calc(100vh - 13rem)); min-height:35rem; border-radius:1.75rem; background:#fff; overflow:hidden; box-shadow:0 40px 80px -30px rgba(2,22,77,.7), 0 0 0 1px rgba(255,255,255,.45); }
+    .lq-blue { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; clip-path:url(#lqClip); background:linear-gradient(135deg,#3b78f0 0%,#1f55cf 45%,#10379b 100%); }
+    .lq-blue::after { content:""; position:absolute; inset:0; background:radial-gradient(60% 50% at 25% 10%, rgba(255,255,255,.18), transparent 70%); }
+    .lq-pane { position:absolute; top:0; bottom:0; width:50%; overflow-y:auto; padding:2.25rem 2.5rem; display:flex; flex-direction:column; z-index:2; }
+    .lq-pane.hidden { display:none; }
+    .lq-pane.lq-r { right:0; } .lq-pane.lq-l { left:0; }
+    .lq-inner { margin:auto 0; width:100%; }
+    .lq-copy { position:absolute; top:0; z-index:4; width:50%; padding:2.25rem 2.5rem; color:#fff; pointer-events:none; transition:opacity .3s ease; }
+    .lq-card[data-side="left"] .lq-copy { left:0; } .lq-card[data-side="right"] .lq-copy { right:0; }
+    .lq-card.lq-busy .lq-copy { opacity:0; transition-duration:.15s; }
+    .lq-spheres { position:absolute; inset:0; opacity:0; transition:opacity .2s; }
+    .lq-card[data-side="left"] .lq-sl, .lq-card[data-side="right"] .lq-sr { opacity:1; }
+    .lq-sph { position:absolute; border-radius:50%; background:radial-gradient(circle at 32% 28%, #a7c6ff 0%, #4f87f3 26%, #2358d1 60%, #0f2f8f 100%); box-shadow:inset -10px -16px 34px rgba(4,18,80,.5), 0 24px 44px -12px rgba(4,18,80,.55); animation:lqFloat 7s ease-in-out infinite; }
+    .lq-sph svg { position:absolute; inset:0; width:100%; height:100%; opacity:.35; }
+    .lq-sph.b { animation-duration:9s; animation-delay:-3s; } .lq-sph.c { animation-duration:6s; animation-delay:-1.5s; }
+    @keyframes lqFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+    .lq-lb { display:block; font-size:11px; font-weight:700; color:#334155; margin:0 0 .25rem .15rem; }
+    .lq-in { width:100%; padding:.6rem .85rem; background:#f1f5ff; border:1px solid #d5def7; border-radius:.8rem; font-size:13.5px; color:#0f172a; outline:none; transition:border-color .15s, box-shadow .15s, background .15s; }
+    .lq-in:focus { background:#fff; border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.2); }
+    .lq-btn { width:100%; padding:.7rem 1rem; font-size:14px; font-weight:800; color:#fff; border-radius:.8rem; cursor:pointer; background:linear-gradient(180deg,#2f6df0,#1d4fc7); box-shadow:0 10px 20px -10px rgba(29,79,199,.8); transition:filter .15s, transform .1s; }
+    .lq-btn:hover { filter:brightness(1.06); } .lq-btn:active { transform:translateY(1px); } .lq-btn:disabled { opacity:.6; cursor:default; }
+    .lq-mhead { display:none; }
+    @media (max-width:767px) {
+      .lq-card { height:auto; min-height:0; }
+      .lq-blue, .lq-copy { display:none; }
+      .lq-pane { position:static; width:100%; padding:1.5rem 1.25rem 1.75rem; }
+      .lq-mhead { display:block; padding:1.25rem 1.25rem 1.1rem; color:#fff; background:linear-gradient(135deg,#3b78f0,#10379b); }
+    }
+    @media (prefers-reduced-motion: reduce) { .lq-sph { animation:none; } .lq-copy { transition:none; } }
     .lp-slide { transition:opacity .5s ease; }
     .lp-dot { width:.5rem; height:.5rem; border-radius:9999px; background:rgba(255,255,255,.55); border:0; padding:0; transition:width .2s, background .2s; }
     .lp-dot[aria-current="true"] { width:1.5rem; background:#fff; }
@@ -189,39 +219,52 @@
         <button type="button" onclick="showView('landingView')" aria-label="Ke halaman awal GMI System" class="flex items-center gap-2 cursor-pointer"><svg width="76" height="28" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo GMI"><path d="M97 6H54C24 6 5 23 5 48C5 73 24 90 54 90H97V41H47V54H81V76H55C33 76 21 65 21 48C21 31 33 20 55 20H97V6Z" fill="#0F2C8C"/><path d="M98 6H128L165 65L173 6H203L227 90H208L190 25L181 90H163L122 25L141 90H122L98 6Z" fill="#0F2C8C"/><path d="M227 6H246V90H227V6Z" fill="#0F2C8C"/></svg><span class="font-extrabold text-slate-900 text-base">System</span></button>
         <div class="flex items-center gap-2"><div class="hidden md:flex items-center gap-2"><div class="relative"><button type="button" class="lp-nav-btn" aria-expanded="false" aria-haspopup="true" onclick="lpToggle(event,'um_a')">Umum <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="lpMenu_um_a" class="lp-menu hidden"><a onclick="showView('landingView')">GMI Portal</a><a onclick="goAuth('login')">GMI System</a></div></div><div class="relative"><button type="button" class="lp-nav-btn" aria-expanded="false" aria-haspopup="true" onclick="lpToggle(event,'dv_a')">Divisi <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="lpMenu_dv_a" class="lp-menu hidden"><a onclick="goAuth('login')">Administration</a><a onclick="goAuth('login')">Finance</a><a onclick="goAuth('login')">Engineering</a><a onclick="goAuth('login')">Assembling</a><a onclick="goAuth('login')">Warehouse</a></div></div><div class="relative"><button type="button" class="lp-nav-btn" aria-expanded="false" aria-haspopup="true" onclick="lpToggle(event,'bt_a')">Bantuan <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="lpMenu_bt_a" class="lp-menu hidden"><a onclick="goAuth('verify')">Aktivasi Akun</a><a onclick="lpTo('lpFooter_a')">Tentang</a><a onclick="location.href='mailto:gmielectric1507@gmail.com'">Pusat Bantuan</a></div></div></div></div></div></nav>
     <div class="lp-water flex-1 flex flex-col text-slate-900">
-      <section class="flex-1 px-4 py-10 sm:py-14">
+      <section class="flex-1 px-4 py-8 sm:py-12">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><clipPath id="lqClip" clipPathUnits="objectBoundingBox"><path id="lqClipPath" d="M0,0 L0.44,0 L0.44,1 L0,1 Z"/></clipPath></defs></svg>
         <div id="loginAlert" class="hidden max-w-md mx-auto mb-5 text-xs rounded-xl px-4 py-3 border bg-white/90" role="alert"></div>
 
-        <div id="authPane_login" class="max-w-sm mx-auto">
-          <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3" autocomplete="on">
-            <h2 class="text-xl font-extrabold">Masuk ke GMI Portal</h2>
-            <p class="text-xs -mt-1 pb-1">Silakan masuk untuk mengakses aplikasi GMI.</p>
-            <div><label for="login_email" class="block text-[11px] font-semibold mb-1">Email</label><input id="login_email" type="email" required autocomplete="username" placeholder="nama@email.com" class="lp-in2" /></div>
-            <div><label for="login_password" class="block text-[11px] font-semibold mb-1">Password</label><div class="relative"><input id="login_password" type="password" required autocomplete="current-password" class="lp-in2 pr-16" /><button type="button" onclick="togglePassword()" id="btnTogglePw" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Lihat</button></div></div>
-            <button type="submit" id="btnLogin" class="w-full py-2.5 text-sm font-bold text-white rounded-xl shadow disabled:opacity-60 cursor-pointer" style="background:#2563eb">Masuk</button>
-            <p class="text-[11px] pt-1">Punya kode aktivasi? <a class="font-bold underline cursor-pointer" onclick="switchAuthTab('verify')">Aktifkan akun</a></p>
-          </form>
-          <div class="mt-12 text-center"><p class="text-base font-semibold">Belum punya akun? Daftar sekarang!</p><button type="button" onclick="switchAuthTab('register')" class="mt-3 px-5 py-2.5 text-sm font-bold text-white rounded-md cursor-pointer" style="background:#f4580f">Register Here!</button></div>
+        <div id="lqCard" class="lq-card" data-side="left" data-tab="login">
+          <div class="lq-mhead"><div class="inline-flex bg-white px-2.5 py-1 rounded-lg shadow"><svg width="64" height="24" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo GMI"><path d="M97 6H54C24 6 5 23 5 48C5 73 24 90 54 90H97V41H47V54H81V76H55C33 76 21 65 21 48C21 31 33 20 55 20H97V6Z" fill="#0F2C8C"/><path d="M98 6H128L165 65L173 6H203L227 90H208L190 25L181 90H163L122 25L141 90H122L98 6Z" fill="#0F2C8C"/><path d="M227 6H246V90H227V6Z" fill="#0F2C8C"/></svg></div><p class="mt-3 text-xl font-extrabold tracking-wide uppercase" id="lqMTitle">Welcome back</p><p class="text-xs text-blue-100 mt-1" id="lqMSub">Satu akun untuk semua aplikasi GMI.</p></div>
+
+          <!-- Panel biru cair (dibentuk oleh clipPath #lqClip, dianimasikan lewat JS) -->
+          <div class="lq-blue" aria-hidden="true"><div class="lq-spheres lq-sl"><span class="lq-sph " style="width:9.5rem;height:9.5rem;left:19%;top:47%"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width=".6"><circle cx="50" cy="50" r="49"/><ellipse cx="50" cy="50" rx="49" ry="18"/><ellipse cx="50" cy="50" rx="18" ry="49"/><ellipse cx="50" cy="50" rx="34" ry="49"/><path d="M4 33h92M4 67h92"/></svg></span><span class="lq-sph b" style="width:9rem;height:9rem;left:-4.5rem;bottom:-3rem"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width=".6"><circle cx="50" cy="50" r="49"/><ellipse cx="50" cy="50" rx="49" ry="18"/><ellipse cx="50" cy="50" rx="18" ry="49"/><ellipse cx="50" cy="50" rx="34" ry="49"/><path d="M4 33h92M4 67h92"/></svg></span><span class="lq-sph c" style="width:2.6rem;height:2.6rem;left:41%;bottom:6%"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width=".6"><circle cx="50" cy="50" r="49"/><ellipse cx="50" cy="50" rx="49" ry="18"/><ellipse cx="50" cy="50" rx="18" ry="49"/><ellipse cx="50" cy="50" rx="34" ry="49"/><path d="M4 33h92M4 67h92"/></svg></span></div><div class="lq-spheres lq-sr"><span class="lq-sph " style="width:9.5rem;height:9.5rem;right:19%;top:47%"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width=".6"><circle cx="50" cy="50" r="49"/><ellipse cx="50" cy="50" rx="49" ry="18"/><ellipse cx="50" cy="50" rx="18" ry="49"/><ellipse cx="50" cy="50" rx="34" ry="49"/><path d="M4 33h92M4 67h92"/></svg></span><span class="lq-sph b" style="width:9rem;height:9rem;right:-4.5rem;bottom:-3rem"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width=".6"><circle cx="50" cy="50" r="49"/><ellipse cx="50" cy="50" rx="49" ry="18"/><ellipse cx="50" cy="50" rx="18" ry="49"/><ellipse cx="50" cy="50" rx="34" ry="49"/><path d="M4 33h92M4 67h92"/></svg></span><span class="lq-sph c" style="width:2.6rem;height:2.6rem;right:41%;bottom:6%"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width=".6"><circle cx="50" cy="50" r="49"/><ellipse cx="50" cy="50" rx="49" ry="18"/><ellipse cx="50" cy="50" rx="18" ry="49"/><ellipse cx="50" cy="50" rx="34" ry="49"/><path d="M4 33h92M4 67h92"/></svg></span></div></div>
+          <div class="lq-copy" aria-hidden="true"><div class="inline-flex bg-white px-2.5 py-1 rounded-lg shadow"><svg width="64" height="24" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo GMI"><path d="M97 6H54C24 6 5 23 5 48C5 73 24 90 54 90H97V41H47V54H81V76H55C33 76 21 65 21 48C21 31 33 20 55 20H97V6Z" fill="#0F2C8C"/><path d="M98 6H128L165 65L173 6H203L227 90H208L190 25L181 90H163L122 25L141 90H122L98 6Z" fill="#0F2C8C"/><path d="M227 6H246V90H227V6Z" fill="#0F2C8C"/></svg></div><h2 id="lqTitle" class="mt-6 text-[1.75rem] leading-tight font-extrabold tracking-wide uppercase">Welcome back</h2><p id="lqSub" class="mt-2 text-xs text-blue-100 max-w-[15rem] leading-relaxed">Satu akun untuk semua aplikasi GMI.</p></div>
+
+          <div id="authPane_login" class="lq-pane lq-r"><div class="lq-inner">
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5" autocomplete="on">
+              <div><h2 class="text-2xl font-extrabold text-slate-900">Masuk</h2><p class="text-xs text-slate-500 mt-0.5">Silakan masuk untuk mengakses aplikasi GMI.</p></div>
+              <div><label for="login_email" class="lq-lb">Email</label><input id="login_email" type="email" required autocomplete="username" placeholder="nama@email.com" class="lq-in" /></div>
+              <div><label for="login_password" class="lq-lb">Password</label><div class="relative"><input id="login_password" type="password" required autocomplete="current-password" class="lq-in pr-16" /><button type="button" onclick="togglePassword()" id="btnTogglePw" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer">Lihat</button></div></div>
+              <button type="submit" id="btnLogin" class="lq-btn">Masuk</button>
+              <p class="text-[11px] text-slate-500 pt-0.5">Punya kode aktivasi? <a class="font-bold text-blue-700 underline cursor-pointer" onclick="switchAuthTab('verify')">Aktifkan akun</a></p>
+            </form>
+            <p class="mt-6 text-center text-xs text-slate-600">Belum punya akun? <a class="font-extrabold text-blue-700 underline cursor-pointer" onclick="switchAuthTab('register')">Daftar sekarang</a></p>
+          </div></div>
+
+          <form id="authPane_register" onsubmit="handleRegister(event)" class="lq-pane lq-l hidden" autocomplete="off"><div class="lq-inner">
+            <div class="mb-3"><h2 class="text-2xl font-extrabold text-slate-900">Daftar akun</h2><p class="text-xs text-slate-500 mt-0.5">Akun aktif setelah disetujui Admin.</p></div>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-2.5">
+              <div class="col-span-2"><label for="reg_name" class="lq-lb">Nama Lengkap</label><input id="reg_name" type="text" required class="lq-in" maxlength="80" autocomplete="name" /></div>
+              <div><label for="reg_nik" class="lq-lb">NIK</label><input id="reg_nik" type="text" required class="lq-in" maxlength="30" /></div>
+              <div><label for="reg_role" class="lq-lb">Jabatan/Divisi</label><input id="reg_role" type="text" required class="lq-in" maxlength="80" /></div>
+              <div><label for="reg_phone" class="lq-lb">No. Handphone</label><input id="reg_phone" type="tel" required class="lq-in" maxlength="20" inputmode="tel" autocomplete="tel" /></div>
+              <div><label for="reg_username" class="lq-lb">Username</label><input id="reg_username" type="text" required class="lq-in" maxlength="30" autocomplete="username" placeholder="huruf kecil, angka" /></div>
+              <div class="col-span-2"><label for="reg_email" class="lq-lb">Email</label><input id="reg_email" type="email" required class="lq-in" autocomplete="email" placeholder="nama@gmail.com" /></div>
+              <div><label for="reg_password" class="lq-lb">Password</label><input id="reg_password" type="password" required class="lq-in" minlength="6" autocomplete="new-password" placeholder="min. 6 karakter" /></div>
+              <div><label for="reg_password2" class="lq-lb">Confirm Password</label><input id="reg_password2" type="password" required class="lq-in" minlength="6" autocomplete="new-password" /></div>
+            </div>
+            <label class="mt-3 flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer"><input id="reg_agree" type="checkbox" required class="mt-0.5 w-4 h-4 shrink-0 accent-blue-700" /><span>Saya bersedia mendaftarkan akun dan mematuhi seluruh aturan penggunaan layanan</span></label>
+            <button type="submit" id="btnRegister" class="lq-btn mt-3">Daftar</button>
+            <p class="mt-3 text-center text-[11px] text-slate-500">Email aktivasi dikirim ke alamat email di atas. Sudah punya akun? <a class="font-extrabold text-blue-700 underline cursor-pointer" onclick="switchAuthTab('login')">Masuk</a></p>
+          </div></form>
+
+          <form id="authPane_verify" onsubmit="handleVerifyCode(event)" class="lq-pane lq-r hidden" autocomplete="off"><div class="lq-inner space-y-3.5">
+            <div><h2 class="text-2xl font-extrabold text-slate-900">Aktivasi akun</h2><p class="text-xs text-slate-500 mt-0.5">Masukkan kode aktivasi dari email Admin, atau tekan tautan di email tersebut.</p></div>
+            <div><label for="ver_code" class="lq-lb">Kode Aktivasi</label><input id="ver_code" type="text" required placeholder="ACT-XXXXXXXXXX" class="lq-in font-mono uppercase" /></div>
+            <button type="submit" id="btnVerify" class="lq-btn">Aktifkan Akun</button>
+            <p class="text-[11px] text-slate-500"><a class="font-bold text-blue-700 underline cursor-pointer" onclick="switchAuthTab('login')">&larr; Kembali ke halaman masuk</a></p>
+          </div></form>
         </div>
-
-        <form id="authPane_register" onsubmit="handleRegister(event)" class="hidden max-w-3xl mx-auto" autocomplete="off">
-          <h2 class="text-center text-3xl font-extrabold mb-8">Daftar akun baru</h2>
-          <div class="grid sm:grid-cols-2 gap-x-10 gap-y-3">
-            <div class="space-y-3"><div><label for="reg_name" class="lp-lb">Nama Lengkap</label><input id="reg_name" type="text" required class="lp-in" maxlength="80" autocomplete="name" /></div><div><label for="reg_nik" class="lp-lb">Nomor Induk Karyawan</label><input id="reg_nik" type="text" required class="lp-in" maxlength="30" /></div><div><label for="reg_role" class="lp-lb">Jabatan/Divisi</label><input id="reg_role" type="text" required class="lp-in" maxlength="80" /></div><div><label for="reg_phone" class="lp-lb">Nomor Handphone</label><input id="reg_phone" type="tel" required class="lp-in" maxlength="20" inputmode="tel" autocomplete="tel" /></div></div>
-            <div class="space-y-3"><div><label for="reg_username" class="lp-lb">Username</label><input id="reg_username" type="text" required class="lp-in" maxlength="30" autocomplete="username" placeholder="huruf kecil, angka, titik" /></div><div><label for="reg_email" class="lp-lb">Email</label><input id="reg_email" type="email" required class="lp-in" autocomplete="email" placeholder="nama@gmail.com" /></div><div><label for="reg_password" class="lp-lb">Password</label><input id="reg_password" type="password" required class="lp-in" minlength="6" autocomplete="new-password" placeholder="min. 6 karakter" /></div><div><label for="reg_password2" class="lp-lb">Confirm Password</label><input id="reg_password2" type="password" required class="lp-in" minlength="6" autocomplete="new-password" /></div></div>
-          </div>
-          <label class="mt-8 flex items-start gap-3 text-xs cursor-pointer max-w-xl mx-auto"><input id="reg_agree" type="checkbox" required class="mt-0.5 w-5 h-5 shrink-0 accent-blue-700" /><span>Dengan ini saya menyatakan bersedia mendaftarkan akun dan mematuhi seluruh aturan penggunaan layanan</span></label>
-          <div class="mt-6 text-center"><button type="submit" id="btnRegister" class="px-16 py-3 text-base font-extrabold text-white rounded-md shadow disabled:opacity-60 cursor-pointer" style="background:#f4580f">Daftar</button>
-          <p class="mt-4 text-[11px]">Setelah mendaftar, tunggu Admin menyetujui akun Anda. Email aktivasi dikirim ke alamat email di atas. Sudah punya akun? <a class="font-bold underline cursor-pointer" onclick="switchAuthTab('login')">Masuk</a></p></div>
-        </form>
-
-        <form id="authPane_verify" onsubmit="handleVerifyCode(event)" class="hidden max-w-sm mx-auto space-y-3" autocomplete="off">
-          <h2 class="text-xl font-extrabold">Aktivasi akun</h2>
-          <p class="text-xs -mt-1 pb-1">Masukkan kode aktivasi dari email Admin, atau tekan tautan di email tersebut.</p>
-          <div><label for="ver_code" class="block text-[11px] font-semibold mb-1">Kode Aktivasi</label><input id="ver_code" type="text" required placeholder="ACT-XXXXXXXXXX" class="lp-in2 font-mono uppercase" /></div>
-          <button type="submit" id="btnVerify" class="w-full py-2.5 text-sm font-bold text-white rounded-xl shadow disabled:opacity-60 cursor-pointer" style="background:#2563eb">Aktifkan Akun</button>
-          <p class="text-[11px]"><a class="font-bold underline cursor-pointer" onclick="switchAuthTab('login')">&larr; Kembali ke halaman masuk</a></p>
-        </form>
       </section>
       <footer id="lpFooter_a" class="shrink-0 pt-10 pb-5 text-slate-900"><div class="max-w-6xl mx-auto px-4 grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] items-start">
         <div class="max-w-[16rem]"><div class="flex items-center gap-2"><svg width="84" height="31" viewBox="0 0 260 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo GMI"><path d="M97 6H54C24 6 5 23 5 48C5 73 24 90 54 90H97V41H47V54H81V76H55C33 76 21 65 21 48C21 31 33 20 55 20H97V6Z" fill="#0F2C8C"/><path d="M98 6H128L165 65L173 6H203L227 90H208L190 25L181 90H163L122 25L141 90H122L98 6Z" fill="#0F2C8C"/><path d="M227 6H246V90H227V6Z" fill="#0F2C8C"/></svg><span class="font-bold">System</span></div><p class="mt-3 text-[11px] leading-relaxed">GMI System diciptakan untuk cara baru kita hidup dan bekerja. Kami menghadirkan ruang kerja yang lebih baik di seluruh dunia.</p></div><div><p class="text-xs font-bold text-slate-900 mb-2">Umum</p><a class="lp-fl" onclick="showView('landingView')">GMI Portal</a><a class="lp-fl" onclick="goAuth('login')">GMI System</a></div><div><p class="text-xs font-bold text-slate-900 mb-2">Divisi</p><a class="lp-fl" onclick="goAuth('login')">Administration</a><a class="lp-fl" onclick="goAuth('login')">Finance</a><a class="lp-fl" onclick="goAuth('login')">Engineering</a><a class="lp-fl" onclick="goAuth('login')">Assembling</a><a class="lp-fl" onclick="goAuth('login')">Warehouse</a></div><div><p class="text-xs font-bold text-slate-900 mb-2">Bantuan</p><a class="lp-fl" onclick="lpTo('lpFooter_a')">Tentang</a><a class="lp-fl" onclick="location.href='mailto:gmielectric1507@gmail.com'">Pusat Bantuan</a></div></div>
@@ -2629,11 +2672,60 @@ const APP_SESSION_KEYS = { laporan: 'gmi_active_session_v2', absensi: 'gmi_absen
       register: ['Daftar Akun Baru', 'Isi data diri Anda. Akun aktif setelah disetujui Admin.'],
       verify:   ['Verifikasi Akun', 'Masukkan kode aktivasi dari email Anda.']
     };
-    function switchAuthTab(tab) {
-      ['login', 'register', 'verify'].forEach(k => document.getElementById('authPane_' + k).classList.toggle('hidden', k !== tab));
-      showLoginAlert('', '');
-      window.scrollTo({ top: 0 });
+    /* Animasi cair: panel biru menyapu kartu lalu mendarat di sisi seberang (Masuk <-> Daftar) */
+    const LQ = {
+      side: 'left', rest: 0.44, busy: false, target: 'login',
+      copy: {
+        login:    ['Welcome back', 'Satu akun untuk semua aplikasi GMI. Masuk dan lanjutkan pekerjaan Anda.'],
+        register: ['Hello, friend', 'Daftarkan akun Anda. Akun aktif setelah disetujui Admin.'],
+        verify:   ['Activate', 'Masukkan kode aktivasi dari email Admin untuk mengaktifkan akun.']
+      }
+    };
+    function lqSideOf(tab) { return tab === 'register' ? 'right' : 'left'; }
+    function lqEdge(y, w, t, amp) { return w + 0.07 * Math.cos(Math.PI * y) + 0.025 * Math.sin(2.4 * Math.PI * y + 1) + amp * Math.sin(7 * y + t * 9); }
+    function lqDraw(side, w, amp, t) {
+      const p = document.getElementById('lqClipPath'); if (!p) return;
+      const N = 40, c = side === 'left' ? 0 : 1, pts = [];
+      for (let i = 0; i <= N; i++) {
+        const y = i / N, x = Math.max(0, Math.min(1, lqEdge(y, w, t, amp)));
+        pts.push((side === 'left' ? x : 1 - x).toFixed(4) + ',' + y.toFixed(4));
+      }
+      p.setAttribute('d', 'M' + c + ',0 L' + pts.join(' L') + ' L' + c + ',1 Z');
     }
+    function lqApply(tab) {
+      ['login', 'register', 'verify'].forEach(k => document.getElementById('authPane_' + k).classList.toggle('hidden', k !== tab));
+      const card = document.getElementById('lqCard'), c = LQ.copy[tab];
+      LQ.side = lqSideOf(tab); card.dataset.side = LQ.side; card.dataset.tab = tab;
+      ['lqTitle', 'lqMTitle'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = c[0]; });
+      ['lqSub', 'lqMSub'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = c[1]; });
+    }
+    function switchAuthTab(tab) {
+      showLoginAlert('', '');
+      const card = document.getElementById('lqCard');
+      const visible = !document.getElementById('loginView').classList.contains('hidden');
+      const still = !visible || window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(max-width: 767px)').matches;
+      if (LQ.busy) { LQ.target = tab; return; }                       // sedang beranimasi: tujuan akhir diperbarui saja
+      if (still || lqSideOf(tab) === LQ.side) {                       // tanpa animasi (tersembunyi / ponsel / sisi sama)
+        lqApply(tab); lqDraw(LQ.side, LQ.rest, 0, 0); window.scrollTo({ top: 0 }); return;
+      }
+      LQ.busy = true; LQ.target = tab; card.classList.add('lq-busy');
+      const from = LQ.side, DUR = 1250, FULL = 1.22, t0 = performance.now();
+      let swapped = false;
+      const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      (function step(now) {
+        const k = Math.min(1, (now - t0) / DUR);
+        let w, sd;
+        if (k < .5) { w = LQ.rest + (FULL - LQ.rest) * ease(k / .5); sd = from; }
+        else {
+          if (!swapped) { swapped = true; lqApply(LQ.target); }      // ganti isi saat kartu tertutup penuh oleh biru
+          w = FULL + (LQ.rest - FULL) * ease((k - .5) / .5); sd = LQ.side;
+        }
+        lqDraw(sd, w, 0.05 * Math.sin(Math.PI * k), now / 1000);
+        if (k < 1) requestAnimationFrame(step);
+        else { LQ.busy = false; card.classList.remove('lq-busy'); lqDraw(LQ.side, LQ.rest, 0, 0); }
+      })(t0);
+    }
+    document.addEventListener('DOMContentLoaded', () => lqDraw('left', LQ.rest, 0, 0));
 
     async function handleRegister(event) {
       event.preventDefault();
